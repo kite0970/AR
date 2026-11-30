@@ -86,22 +86,23 @@
       touch-action: manipulation;
     }
 
+    /* 초기화 버튼: 영상 아래 재생바와 겹치지 않도록 화면 우측 상단 구석에 배치 */
     #controls {
       position: fixed;
-      bottom: 25px;
-      left: 0;
-      right: 0;
+      top: 104px;
+      right: 12px;
+      left: auto;
+      bottom: auto;
       z-index: 15;
       display: flex;
-      justify-content: center;
-      gap: 12px;
+      gap: 8px;
     }
 
     #controls button {
-      padding: 10px 16px;
+      padding: 8px 14px;
       border: 0;
       border-radius: 20px;
-      background: #000;
+      background: #000c;
       color: white;
       font-size: 13px;
       white-space: nowrap;
@@ -163,7 +164,8 @@
     const imageHome = new THREE.Vector3(0, 0, 0);
 
     // 모델의 기본(초기화) 위치: 마커(포스터 전체) 속 파란 레이저 기기 자리
-    const modelHome = new THREE.Vector3(0.05, -0.30, 0);
+    // 앞으로 나온(z) 모델의 하단이 아래 영상 영역을 덮지 않도록 조금 위로 올려 둠
+    const modelHome = new THREE.Vector3(0.05, -0.20, 0);
     modelMoveGroup.position.copy(modelHome);
 
     // 조명
@@ -286,8 +288,10 @@
       // 실제 미디어 가로세로 비율
       const ratio = mediaHeight / mediaWidth;
 
-      // 영상은 마커 네모 아래(y <= -0.55)에 배치해 마커 그림과 겹치지 않게 함
-      backgroundHomeY = -(0.35 + ratio / 2);
+      // 영상 상단을 y = -0.40에 두어, 모델(기울어져 앞으로 나온 하단 포함)과
+      // 포스터 그림 사이에 확실한 여백을 남김
+      // (-0.45까지 내리면 맨 아래 재생바가 화면 바닥에 너무 붙어 버림)
+      backgroundHomeY = -(0.40 + ratio / 2);
       backgroundMoveGroup.position.set(0, backgroundHomeY, 0);
 
       const geometry = new THREE.PlaneGeometry(
