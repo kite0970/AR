@@ -153,6 +153,9 @@
     const modelMoveGroup = new THREE.Group();
     const backgroundMoveGroup = new THREE.Group();
     const imageMoveGroup = new THREE.Group();
+
+    // 영상의 기본(초기화) 위치: 모델 아래쪽
+    let backgroundHomeY = 0;
     anchor.group.add(modelMoveGroup);
     anchor.group.add(backgroundMoveGroup);
     anchor.group.add(imageMoveGroup);
@@ -274,6 +277,10 @@
 
       // 실제 미디어 가로세로 비율
       const ratio = mediaHeight / mediaWidth;
+
+      // 영상은 모델(y >= 0)과 겹치지 않도록 모델 아래쪽에 배치
+      backgroundHomeY = -(ratio / 2 + 0.15);
+      backgroundMoveGroup.position.set(0, backgroundHomeY, 0);
 
       const geometry = new THREE.PlaneGeometry(
         1,
@@ -763,7 +770,7 @@
         // 기존 방향 및 위치 유지
         const orientationGroup = new THREE.Group();
 
-        orientationGroup.rotation.x = Math.PI / 2;
+        orientationGroup.rotation.x = 0;
         orientationGroup.position.z = MODEL_HEIGHT_OFFSET;
 
         orientationGroup.add(modelRoot);
@@ -862,7 +869,7 @@
 
       // 이동한 위치 초기화 (모델/배경 모두, 모델이 없어도 배경 위치는 초기화)
       modelMoveGroup.position.set(0, 0, 0);
-      backgroundMoveGroup.position.set(0, 0, 0);
+      backgroundMoveGroup.position.set(0, backgroundHomeY, 0);
 
       // 영상 크기도 초기화
       backgroundMoveGroup.scale.set(1, 1, 1);
