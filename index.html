@@ -141,7 +141,9 @@
     const mindarThree = new MindARThree({
       container: document.querySelector("#container"),
       imageTargetSrc: "./targets.mind",
-      maxTrack: 1
+      maxTrack: 1,
+      filterMinCF: 0.0001,
+      filterBeta: 0.001
     });
 
     const { renderer, scene, camera } = mindarThree;
@@ -782,7 +784,7 @@
         // 기존 방향 및 위치 유지
         const orientationGroup = new THREE.Group();
 
-        orientationGroup.rotation.x = 0.30;
+        orientationGroup.rotation.x = 0.12;
         orientationGroup.position.z = MODEL_HEIGHT_OFFSET;
 
         orientationGroup.add(modelRoot);
