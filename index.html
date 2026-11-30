@@ -14,7 +14,6 @@
     }
   }
   </script>
-/*- CSS -*/
   <style>
     * {
       box-sizing: border-box;
@@ -288,7 +287,7 @@
       const ratio = mediaHeight / mediaWidth;
 
       // 영상은 마커 네모 아래(y <= -0.55)에 배치해 마커 그림과 겹치지 않게 함
-      backgroundHomeY = -(0.55 + ratio / 2);
+      backgroundHomeY = -(0.35 + ratio / 2);
       backgroundMoveGroup.position.set(0, backgroundHomeY, 0);
 
       const geometry = new THREE.PlaneGeometry(
@@ -779,7 +778,7 @@
         // 기존 방향 및 위치 유지
         const orientationGroup = new THREE.Group();
 
-        orientationGroup.rotation.x = 0;
+        orientationGroup.rotation.x = 0.30;
         orientationGroup.position.z = MODEL_HEIGHT_OFFSET;
 
         orientationGroup.add(modelRoot);
