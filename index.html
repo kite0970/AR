@@ -163,6 +163,10 @@
     // 이미지의 기본(초기화) 위치: 영상 아래쪽
     const imageHome = new THREE.Vector3(0, 0, 0);
 
+    // 모델의 기본(초기화) 위치: 마커 네모 안 파란 레이저 기기 자리
+    const modelHome = new THREE.Vector3(-0.02, -0.36, 0);
+    modelMoveGroup.position.copy(modelHome);
+
     // 조명
     scene.add(
       new THREE.HemisphereLight(0xffffff, 0x444444, 1.5)
@@ -176,8 +180,9 @@
     scene.add(directionalLight);
 
     // 콘텐츠 설정
-    const TARGET_MODEL_SIZE = 1.00;
-    const MODEL_HEIGHT_OFFSET = 0.03;
+    const TARGET_MODEL_SIZE = 0.65;
+    // 모델을 마커 평면 뒤로 파묻히지 않게 포스터 앞으로 띄우는 거리 (모델 깊이 0.65 기준)
+    const MODEL_HEIGHT_OFFSET = 0.35;
     // 콘텐츠 urls
     const VIDEO_FILE = "./video_AR.mp4";
     const IMAGE_FILE = "./targets.mind";
@@ -194,6 +199,10 @@
 
     let modelRoot = null;
     let initialFitScale = 1;
+
+    // glTF 애니메이션 재생
+    let mixer = null;
+    const clock = new THREE.Clock();
 
     let video = null;
     let videoTexture = null;
@@ -278,8 +287,8 @@
       // 실제 미디어 가로세로 비율
       const ratio = mediaHeight / mediaWidth;
 
-      // 영상은 모델(y >= 0)과 겹치지 않도록 모델 아래쪽에 배치
-      backgroundHomeY = -(ratio / 2 + 0.15);
+      // 영상은 마커 네모 아래(y <= -0.55)에 배치해 마커 그림과 겹치지 않게 함
+      backgroundHomeY = -(0.55 + ratio / 2);
       backgroundMoveGroup.position.set(0, backgroundHomeY, 0);
 
       const geometry = new THREE.PlaneGeometry(
@@ -777,6 +786,17 @@
 
         modelMoveGroup.add(orientationGroup);
 
+        // glTF에 들어 있는 애니메이션을 모두 반복 재생
+        if (gltf.animations && gltf.animations.length > 0) {
+
+          mixer = new THREE.AnimationMixer(model);
+
+          gltf.animations.forEach((clip) => {
+            mixer.clipAction(clip).play();
+          });
+
+        }
+
       },
 
       undefined,
@@ -840,6 +860,9 @@
         starting = false;
 
         renderer.setAnimationLoop(() => {
+          const delta = clock.getDelta();
+          if (mixer) mixer.update(delta);
+
           updateVideoBar();
           renderer.render(scene, camera);
         });
@@ -868,7 +891,7 @@
     document.getElementById("reset").addEventListener("click", () => {
 
       // 이동한 위치 초기화 (모델/배경 모두, 모델이 없어도 배경 위치는 초기화)
-      modelMoveGroup.position.set(0, 0, 0);
+      modelMoveGroup.position.copy(modelHome);
       backgroundMoveGroup.position.set(0, backgroundHomeY, 0);
 
       // 영상 크기도 초기화
