@@ -178,7 +178,7 @@
     // 콘텐츠 urls
     const VIDEO_FILE = "./video_AR.mp4";
     const IMAGE_FILE = "./targets.mind";
-    const MODEL_FILE = "./Laser.glbf";
+    const MODEL_FILE = "./Laser.gltf";
 
     // 영상과 이미지 사이 간격 (마커 가로 길이 1 기준)
     // 영상 아래에 재생바 0.15
@@ -545,7 +545,17 @@
         return;
       }
 
-      video.play().catch((error) => {
+      // 0.75배속 보장
+      video.defaultPlaybackRate = 0.75;
+      video.playbackRate = 0.75;
+
+      video.play().then(() => {
+
+        // 재생 직후에도 0.75배속 보장 (iOS Safari 등)
+        video.defaultPlaybackRate = 0.75;
+        video.playbackRate = 0.75;
+
+      }).catch((error) => {
 
         console.log("영상 재생 오류:", error);
 
@@ -571,6 +581,10 @@
 
       video = document.createElement("video");
 
+      // 0.75배속 재생
+      video.defaultPlaybackRate = 0.75;
+      video.playbackRate = 0.75;
+
       video.src = VIDEO_FILE;
       video.loop = true;
 
@@ -588,6 +602,10 @@
 
       // 영상 메타데이터 로딩 완료
       video.addEventListener("loadedmetadata", () => {
+
+        // 0.75배속 보장 (모바일에서 재생 속도 초기화 방지)
+        video.defaultPlaybackRate = 0.75;
+        video.playbackRate = 0.75;
 
         if (videoReady || videoFailed) return;
 
@@ -676,7 +694,13 @@
 
         try {
 
+          video.defaultPlaybackRate = 0.75;
+          video.playbackRate = 0.75;
+
           await video.play();
+
+          video.defaultPlaybackRate = 0.75;
+          video.playbackRate = 0.75;
 
         } catch (error) {
 
