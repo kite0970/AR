@@ -130,7 +130,7 @@
       imageFile: "./targets.mind", // 이미지 변경시 여기!
       videoFile: "./video_AR.mp4", // 영상 변경시 여기!!!
 
-      modelSize: 1.0,       // 모델의 가장 긴 변을 이 길이(m)로 자동 맞춤 (마커 버전과 같은 방식)
+      modelSize: 2.0,       // 모델의 가장 긴 변을 이 길이(m)로 자동 맞춤 (야외에서 잘 보이도록 2m)
       eyeHeight: 1.4,       // 폰을 든 높이(m) 사람의 시선값!!! 
       lift: 0.8,            // 바닥에서 오브젝트를 띄우는 높이(m). 0 이면 바닥에 닿는다!!! 피하자!!! 파묻힐 수 있음!
 
@@ -142,7 +142,7 @@
       unloadRadius: 50,     // 이 거리(m) 밖이면 제거 (깜빡임 방지 여유)
       videoRadius: 15,      // 이 거리(m) 안의 가장 가까운 오브젝트 1개만 영상 재생
 
-      gpsMinAccuracy: 30,   // 오차가 이 값(m)보다 큰 GPS 값은 무시
+      gpsMinAccuracy: 50,   // 오차가 이 값(m)보다 큰 GPS 값은 무시 (나무·건물 사이에서도 잡히게 완화)
       gpsMinDistance: 2     // 거리(m) 미만 이동은 위치 갱신 안 함
     };
 
@@ -163,6 +163,8 @@
 
     const camWorld = new THREE.Vector3();
     const objWorld = new THREE.Vector3();
+
+    const clock = new THREE.Clock();   // 애니메이션 프레임 간격(delta) 계산용
 
 
     // 유틸
@@ -362,6 +364,7 @@
         o, root, content, panels,
         imagePlane: null, imgH: 0,
         videoPlane: null, videoH: 0,
+        mixer: null,                       // glTF 애니메이션 재생기
         hasModel: false,                   
         disposed: false,
         fail: { model: false, image: false, video: false }
@@ -397,6 +400,13 @@
           fit.position.y = o.lift;
           fit.add(model);
           content.add(fit);
+
+          // 모델 안에 애니메이션이 있으면 계속 반복 재생
+          if (gltf.animations && gltf.animations.length > 0) {
+            const mixer = new THREE.AnimationMixer(model);
+            gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
+            entry.mixer = mixer;
+          }
 
           entry.hasModel = true;
           layoutPanels(entry);
@@ -436,6 +446,11 @@
 
       e.disposed = true;
       if (videoState.id === id) clearVideo();
+
+      if (e.mixer) {
+        e.mixer.stopAllAction();
+        e.mixer = null;
+      }
 
       app.scene.remove(e.root);
       disposeObject(e.root);
@@ -511,8 +526,10 @@
 
         // 이미지/영상이 사용자 쪽을 바라보게 회전
         app.scene.onBeforeRender = (renderer, scene, camera) => {
+          const delta = clock.getDelta();
           camera.getWorldPosition(camWorld);
           active.forEach((e) => {
+            if (e.mixer) e.mixer.update(delta);
             e.root.getWorldPosition(objWorld);
             e.panels.rotation.y = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
           });
