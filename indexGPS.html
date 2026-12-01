@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
   <title>공원 AR</title>
 
   <script type="importmap">
@@ -16,158 +17,320 @@
   </script>
 
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --accent: #5ee6a8;
+      --glass: rgba(14, 16, 20, 0.62);
+      --stroke: rgba(255, 255, 255, 0.16);
     }
 
-    body {
+    * { box-sizing: border-box; }
+
+    html, body {
       margin: 0;
+      height: 100%;
       background: #000;
       overflow: hidden;
-      font-family: sans-serif;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+                   "Malgun Gothic", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* z-index: LocAR 3D 캔버스가 999 이므로 화면 UI 는 그보다 크게 둡니다 */
-    #status {
+    [hidden] { display: none !important; }
+
+    /* ────────────────────────────────────────────────
+       하단 HUD (툴 UI) — 화면 아래에 모아 AR 시야를 가리지 않게
+       LocAR 3D 캔버스가 z-index 999 라서 그보다 위에 둡니다
+       ──────────────────────────────────────────────── */
+    #hud {
       position: fixed;
-      top: 15px;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 0;
+      right: 0;
+      bottom: 0;
       z-index: 2000;
-      padding: 10px 16px;
-      color: white;
-      background: #222c;
-      border-radius: 20px;
-      font-size: 13px;
-      white-space: nowrap;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       pointer-events: none;
     }
 
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--stroke);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+      color: rgba(255, 255, 255, 0.9);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip b { font-weight: 650; color: #fff; }
+    .chip.ok { border-color: rgba(94, 230, 168, 0.45); }
+    .chip.warn { border-color: rgba(255, 196, 90, 0.55); color: #ffd873; }
+
+    #dirArrow {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 9px solid var(--accent);
+      transform-origin: 50% 62%;
+      transition: transform 0.1s linear;
+      flex: none;
+    }
+
+    .bar {
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      margin: 0 6px;
+    }
+
+    .bar > span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #5ee6a8, #7fd4ff);
+      transition: width 0.3s ease;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .actions button {
+      padding: 11px 16px;
+      border: 1px solid var(--stroke);
+      border-radius: 15px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+
+    .actions button:active { transform: scale(0.96); }
+    .actions button.primary {
+      background: rgba(94, 230, 168, 0.92);
+      border-color: transparent;
+      color: #05251b;
+    }
+
+    /* 카메라·권한 실패 시 다시 시작 */
     #startButton {
       display: none;
       position: fixed;
-      top: 50%;
       left: 50%;
+      top: 50%;
       transform: translate(-50%, -50%);
-      z-index: 2000;
+      z-index: 2100;
       padding: 16px 26px;
       border: 0;
-      border-radius: 12px;
-      background: white;
-      font-size: 17px;
+      border-radius: 16px;
+      background: #fff;
+      color: #111;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      touch-action: manipulation;
     }
 
-    #soundButton {
-      display: none;
+    /* 안내·오류 토스트 */
+    #toast {
       position: fixed;
-      top: 60px;
       left: 50%;
+      bottom: calc(124px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      z-index: 2000;
-      padding: 10px 18px;
-      border: 0;
-      border-radius: 20px;
-      background: white;
-      color: #222;
-      font-size: 14px;
-      font-weight: bold;
-      touch-action: manipulation;
+      z-index: 2100;
+      max-width: 86vw;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(28, 30, 36, 0.92);
+      border: 1px solid var(--stroke);
+      color: #fff;
+      font-size: 12.5px;
+      line-height: 1.5;
+      text-align: center;
+      word-break: keep-all;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
     }
 
-    #controls {
-      position: fixed;
-      bottom: 25px;
-      left: 0;
-      right: 0;
-      z-index: 2000;
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    #controls button {
-      padding: 10px 16px;
-      border: 0;
-      border-radius: 20px;
-      background: #000;
-      color: white;
-      font-size: 13px;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
+    #toast.show { opacity: 1; }
+    #toast.error { background: rgba(176, 40, 40, 0.94); }
   </style>
 </head>
 
 <body>
 
-  <div id="status">AR 준비 중...</div>
+  <button id="startButton">카메라 다시 시작</button>
 
-  <button id="startButton">카메라 시작</button>
-  <button id="soundButton">소리 켜기</button>
+  <div id="toast"></div>
 
-  <div id="controls">
-    <button id="reset">초기화</button>
+  <!-- 툴 UI 는 화면 아래 -->
+  <div id="hud">
+    <div class="chips">
+      <span class="chip" id="chipGps">GPS 찾는 중…</span>
+      <span class="chip" id="chipDist" hidden>오브젝트 —</span>
+      <span class="chip" id="chipDir" hidden><i id="dirArrow"></i><b id="dirText">—</b></span>
+      <span class="chip" id="chipShow">표시 0/0</span>
+    </div>
+
+    <div class="bar"><span id="barFill"></span></div>
+
+    <div class="actions">
+      <button id="soundButton" hidden>🔊 소리 켜기</button>
+      <button id="reset">↻ 초기화</button>
+    </div>
   </div>
 
   <script type="module">
 
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     import * as LocAR from "locar";
 
-    const status = document.getElementById("status");
-    const startButton = document.getElementById("startButton");
-    const soundButton = document.getElementById("soundButton");
+    /* ══════════════════════════════════════════════════════════════════
+       ①  여기만 고치면 됩니다  (값 바꾸고 저장 → 커밋 → 새로고침)
+       ══════════════════════════════════════════════════════════════════ */
 
+    /* ── 위치: 공원에서 측정한 위도·경도 ───────────────────────────── */
+    const OBJECT_LAT = 36.8502221;   // ← 공원 위도(lat)
+    const OBJECT_LNG = 127.1511245;  // ← 공원 경도(lng)
 
-    // ▼▼▼ 이 오브젝트의 위치: GPS 측정 페이지에서 구한 평균 위도(lat), 경도(lng)를 넣으세요 ▼▼▼
-    const OBJECT_LAT = 36.8502221;
-    const OBJECT_LNG = 127.1511245;
+    /* ── 높이: 땅에서 오브젝트 바닥까지 띄우는 높이(m) ──────────────
+       0 이면 땅에 붙습니다. 1.0~1.5 면 공중에 살짝 떠 있는 느낌이라
+       바닥에 파묻히지 않습니다. (자동으로 최저점을 다시 재서 보정합니다) */
+    const OBJECT_ELEVATION = 1.2;
 
-    // 설정 제일중요!!!!!!!
-    const cfg = {
-      modelFile: "./Laser.gltf",  // 모델 변경시 여기!
-      imageFile: "./", // 이미지 변경시 여기!
-      videoFile: "./video_AR.mp4", // 영상 변경시 여기!!!
+    /* ── 3D 오브젝트 ──────────────────────────────────────────────── */
+    const MODEL_FILE = "./Laser.gltf";  // ← 새 .glb / .gltf 파일명
+    const MODEL_SIZE = 5.0;             // 가장 긴 변 길이(m) — 교수님 수치 5.0
 
-      modelSize: 2.0,       // 모델의 가장 긴 변을 이 길이(m)로 자동 맞춤 (야외에서 잘 보이도록 2m)
-      eyeHeight: 1.4,       // 폰을 든 높이(m) 사람의 시선값!!! 
-      lift: 0.8,            // 바닥에서 오브젝트를 띄우는 높이(m). 0 이면 바닥에 닿는다!!! 피하자!!! 파묻힐 수 있음!
+    /* ── 10초 투명 알파 영상: 사파리용 / 크롬용 두 버전 ─────────────
+       사파리 = HEVC with alpha (.mov) / 크롬 = VP9 with alpha (.webm)
+       브라우저에 맞는 파일을 자동으로 고르고, 없으면 아래 FALLBACK 으로 넘어갑니다. */
+    const VIDEO_SAFARI   = "./video_AR_safari.mov";   // ← 사파리(아이폰)용 투명 .mov
+    const VIDEO_CHROME   = "./video_AR_chrome.webm";  // ← 크롬(안드로이드·PC)용 투명 .webm
+    const VIDEO_FALLBACK = "./video_AR.mp4";          // ← 둘 다 없을 때 (알파 없음)
+    const VIDEO_PICK_BY_BROWSER = true;  // false 면 FALLBACK 만 사용
+    const VIDEO_SIZE = 3.0;              // 영상 가로 길이(m) — 교수님 수치 3.0
 
-      panelWidth: 1.0,      // 이미지/영상 가로 길이(m)
-      panelGap: 0.15,       // 영상과 이미지 사이 간격(m)
-      panelOffset: 1.2,     // 오브젝트와 같이 있을 때, 이미지와 영상이 우측으로 표출되는 거리(m)
+    /* ── 이미지(선택): "" 이면 표시하지 않음 ─────────────────────── */
+    const IMAGE_FILE = "";               // ← 이미지 패널을 쓰려면 "./poster.png" 처럼
+    const IMAGE_SIZE = 3.0;              // 이미지 가로 길이(m) — 교수님 수치 3.0
 
-      loadRadius: 30,       // 이 거리(m) 안이면 glb/이미지 불러오기
-      unloadRadius: 50,     // 이 거리(m) 밖이면 제거 (깜빡임 방지 여유)
-      videoRadius: 15,      // 이 거리(m) 안의 가장 가까운 오브젝트 1개만 영상 재생
+    /* ── 반경·GPS (교수님 수치) ──────────────────────────────────── */
+    const LOAD_RADIUS   = 30;   // 30m 안으로 들어오면 불러오기
+    const UNLOAD_RADIUS = 50;   // 50m 밖으로 나가면 내리기 (깜빡임 방지)
+    const VIDEO_RADIUS  = 15;   // 15m 안에서만 영상 불러와 재생 (데이터 절약)
+    const GPS_MIN_ACCURACY = 50; // 오차가 이 값보다 큰 GPS 값은 무시 (야외 끊김 방지)
+    const GPS_MIN_DISTANCE = 2;  // 2m(세 발자국) 움직이면 위치·크기 다시 계산
 
-      gpsMinAccuracy: 50,   // 오차가 이 값(m)보다 큰 GPS 값은 무시 (나무·건물 사이에서도 잡히게 완화)
-      gpsMinDistance: 2     // 거리(m) 미만 이동은 위치 갱신 안 함
+    /* ── 사람 눈높이(m) ─────────────────────────────────────────── */
+    const EYE_HEIGHT = 1.4;
+
+    /* ── 두 번째 3D 오브젝트(선택) — 안 쓰면 use: false 그대로 ───── */
+    const EXTRA_OBJECT = {
+      use: false,                  // ← 두 번째 오브젝트를 쓸 때 true
+      lat: 36.8502221,
+      lng: 127.1511245,
+      file: "./Second.gltf",
+      size: 5.0,
+      elevation: 1.2
     };
 
+    /* ══════════════════════════════════════════════════════════════════
+       ②  내부 설정 (보통은 건드릴 필요 없음)
+       ══════════════════════════════════════════════════════════════════ */
+
+    const cfg = {
+      modelFile: MODEL_FILE,
+      modelSize: MODEL_SIZE,
+      elevation: OBJECT_ELEVATION,
+      imageFile: IMAGE_FILE,
+      imageSize: IMAGE_SIZE,
+      panelWidth: VIDEO_SIZE,
+      panelGap: 0.2,        // 영상·이미지 사이 간격(m)
+      panelMaxHeight: 4.0,  // 세로 영상이 너무 커지지 않게 (m)
+      eyeHeight: EYE_HEIGHT,
+      loadRadius: LOAD_RADIUS,
+      unloadRadius: UNLOAD_RADIUS,
+      videoRadius: VIDEO_RADIUS,
+      gpsMinAccuracy: GPS_MIN_ACCURACY,
+      gpsMinDistance: GPS_MIN_DISTANCE
+    };
+
+    /* ── 화면 요소 ───────────────────────────────────────────────── */
+    const chipGps = document.getElementById("chipGps");
+    const chipDist = document.getElementById("chipDist");
+    const chipDir = document.getElementById("chipDir");
+    const chipShow = document.getElementById("chipShow");
+    const dirArrow = document.getElementById("dirArrow");
+    const dirText = document.getElementById("dirText");
+    const barFill = document.getElementById("barFill");
+    const soundButton = document.getElementById("soundButton");
+    const startButton = document.getElementById("startButton");
+    const toastEl = document.getElementById("toast");
+
+    /* ── 상태 ───────────────────────────────────────────────────── */
     let app = null;
     let locar = null;
     let objects = [];
-    const active = new Map();   // id -> 화면에 올라간 오브젝트 정보
-    let user = null;            // LocAR 가 채택한 위치
-    let rawAccuracy = null;     // 필터 전 GPS 오차 (화면 표시용)
+    const active = new Map();   // id -> 화면에 올라간 오브젝트
+    let user = null;            // LocAR 가 채택한 내 위치
+    let rawAccuracy = null;     // 필터 전 GPS 오차 (표시용)
+    let nearestObject = null;   // 가장 가까운 오브젝트 (나침반용)
     let started = false;
     let starting = false;
 
     const gltfLoader = new GLTFLoader();
     const textureLoader = new THREE.TextureLoader();
 
-    const videoState = { id: null, video: null, texture: null, plane: null };
+    const videoState = {
+      id: null, video: null, texture: null, plane: null,
+      sourceIndex: 0, timer: null
+    };
     let soundEnabled = false;
 
     const camWorld = new THREE.Vector3();
     const objWorld = new THREE.Vector3();
+    const camDir = new THREE.Vector3();
 
-    const clock = new THREE.Clock();   // 애니메이션 프레임 간격(delta) 계산용
+    const clock = new THREE.Clock();
 
+    let toastTimer = null;
 
-    // 유틸
+    /* ── 유틸 ───────────────────────────────────────────────────── */
+
     function num(v) {
       if (v === null || v === undefined || v === "") return NaN;
       return Number(v);
@@ -179,6 +342,22 @@
       const a = Math.sin(dLat / 2) ** 2 +
                 Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // 내 위치 → 오브젝트 방위각(0°=북, 90°=동)
+    function bearingDeg(lat1, lng1, lat2, lng2) {
+      const rad = Math.PI / 180;
+      const y = Math.sin((lng2 - lng1) * rad) * Math.cos(lat2 * rad);
+      const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) -
+                Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos((lng2 - lng1) * rad);
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
+    function showToast(message, isError = false) {
+      toastEl.textContent = message;
+      toastEl.className = "show" + (isError ? " error" : "");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.className = ""; }, 4200);
     }
 
     function disposeObject(root) {
@@ -196,68 +375,152 @@
       });
     }
 
-    // 상단 상태 표시
-    function renderStatus() {
-      const parts = [];
+    /* ── 하단 상태 표시 ─────────────────────────────────────────── */
 
+    function renderStatus() {
+      // GPS 오차
       if (rawAccuracy === null) {
-        parts.push("GPS 찾는 중...");
+        chipGps.textContent = "GPS 찾는 중…";
+        chipGps.className = "chip";
       } else {
-        parts.push("GPS 오차 " + rawAccuracy.toFixed(1) + "m" +
-                   (rawAccuracy > cfg.gpsMinAccuracy ? " (기준 초과)" : ""));
+        const over = rawAccuracy > cfg.gpsMinAccuracy;
+        chipGps.innerHTML = "GPS 오차 <b>" + rawAccuracy.toFixed(1) + "m</b>" +
+                            (over ? " · 기다리는 중" : "");
+        chipGps.className = "chip" + (over ? " warn" : " ok");
       }
 
-      let nearest = null;
+      // 가장 가까운 오브젝트까지 거리
+      nearestObject = null;
       objects.forEach((o) => {
-        if (o.d !== undefined && (!nearest || o.d < nearest.d)) nearest = o;
+        if (o.d !== undefined && (!nearestObject || o.d < nearestObject.d)) nearestObject = o;
       });
-      if (nearest) parts.push("오브젝트 " + nearest.d.toFixed(1) + "m");
 
-      let missing = 0;
-      active.forEach((e) => {
-        if (e.fail.model || e.fail.image) missing++;
-      });
-      parts.push("표시 " + active.size + "/" + objects.length + (missing ? " 파일 없음" : ""));
+      if (nearestObject) {
+        chipDist.hidden = false;
+        chipDist.innerHTML = "오브젝트 <b>" + nearestObject.d.toFixed(0) + "m</b>";
+        const progress = Math.min(1, Math.max(0, 1 - nearestObject.d / cfg.loadRadius));
+        barFill.style.width = (progress * 100).toFixed(1) + "%";
+        chipDir.hidden = false;
+        updateCompass(true);
+      } else {
+        chipDist.hidden = true;
+        chipDir.hidden = true;
+        barFill.style.width = "0%";
+      }
 
-      status.textContent = parts.join(" · ");
+      // 표시 상태
+      let modelMissing = 0;
+      active.forEach((e) => { if (e.fail.model) modelMissing++; });
+
+      if (objects.length === 0) {
+        chipShow.textContent = "오브젝트 없음";
+        return;
+      }
+      if (modelMissing > 0 && active.size > 0) {
+        chipShow.innerHTML = "모델 파일 없음";
+        chipShow.className = "chip warn";
+        return;
+      }
+      chipShow.className = "chip";
+      if (nearestObject && nearestObject.d > cfg.loadRadius && active.size === 0) {
+        chipShow.textContent = cfg.loadRadius + "m 안에서 나타나요";
+      } else {
+        chipShow.textContent = "표시 " + active.size + "/" + objects.length;
+      }
     }
 
+    // 오브젝트 방향 화살표 (카메라가 보는 방향 기준)
+    let lastDirRel = null, lastDirText = "", lastCompassAt = 0;
+    function updateCompass(force = false) {
+      if (!user || !app || !nearestObject) return;
+      const now = performance.now();
+      if (!force && now - lastCompassAt < 90) return;
+      lastCompassAt = now;
 
-    // 영상
+      const bearing = bearingDeg(user.lat, user.lng, nearestObject.lat, nearestObject.lng);
+      app.camera.getWorldDirection(camDir);
+      const heading = (Math.atan2(camDir.x, -camDir.z) * 180 / Math.PI + 360) % 360;
+      const rel = (bearing - heading + 540) % 360 - 180;   // -180 ~ 180
+
+      if (lastDirRel === null || Math.abs(rel - lastDirRel) > 0.7) {
+        dirArrow.style.transform = "rotate(" + rel.toFixed(1) + "deg)";
+        lastDirRel = rel;
+      }
+      const text = Math.abs(rel) < 12
+        ? "정면"
+        : (rel > 0 ? "오른쪽 " + Math.round(rel) + "°" : "왼쪽 " + Math.round(-rel) + "°");
+      if (text !== lastDirText) { dirText.textContent = text; lastDirText = text; }
+    }
+
+    /* ── 영상: 브라우저별 투명 알파 소스 고르기 ─────────────────── */
+
+    function isAppleWebKit() {
+      const ua = navigator.userAgent;
+      const iOS = /iPad|iPhone|iPod/.test(ua) ||
+                  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (iOS) return true;   // 아이폰은 사파리·크롬·엣지 모두 WebKit → .mov HEVC 알파 재생
+      // 맥 사파리 (크롬·엣지·오페라 제외)
+      return /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS|Edg\/|OPR\/|Android/i.test(ua);
+    }
+
+    function videoSources() {
+      if (!VIDEO_PICK_BY_BROWSER) return [VIDEO_FALLBACK].filter(Boolean);
+      const apple = isAppleWebKit();
+      const first = apple ? VIDEO_SAFARI : VIDEO_CHROME;
+      const second = apple ? VIDEO_CHROME : VIDEO_SAFARI;
+      // 앞의 파일이 없거나 재생이 안 되면 다음 후보로 자동 전환
+      return [first, second, VIDEO_FALLBACK].filter(Boolean);
+    }
+
+    function updateSoundButton() {
+      soundButton.textContent = soundEnabled ? "🔊 소리 끄기" : "🔇 소리 켜기";
+    }
+
     function clearVideo() {
-      if (videoState.video) {
-        videoState.video.pause();
-        videoState.video.removeAttribute("src");
-        videoState.video.load();
-      }
-      if (videoState.plane) {
-        if (videoState.plane.parent) videoState.plane.parent.remove(videoState.plane);
-        videoState.plane.geometry.dispose();
-        videoState.plane.material.dispose();
-      }
-      if (videoState.texture) videoState.texture.dispose();
+      const oldVideo = videoState.video;
+      const oldPlane = videoState.plane;
+      const oldTexture = videoState.texture;
+      const entry = videoState.id !== null ? active.get(videoState.id) : null;
 
-      const entry = active.get(videoState.id);
-      if (entry) entry.videoPlane = null;
-
+      // 먼저 상태를 비워서 정리 중에 오는 이벤트가 다시 잡히지 않게
       videoState.id = null;
       videoState.video = null;
       videoState.texture = null;
       videoState.plane = null;
-      soundButton.style.display = "none";
-    }
+      videoState.sourceIndex = 0;
+      soundButton.hidden = true;
 
-    function updateSoundButton() {
-      soundButton.textContent = soundEnabled ? "소리 끄기" : "소리 켜기";
+      if (videoState.timer) {
+        clearTimeout(videoState.timer);
+        videoState.timer = null;
+      }
+      if (entry) { entry.videoPlane = null; entry.videoW = 0; entry.videoH = 0; }
+
+      if (oldVideo) {
+        oldVideo.pause();
+        oldVideo.removeAttribute("src");
+        oldVideo.load();
+      }
+      if (oldPlane) {
+        if (oldPlane.parent) oldPlane.parent.remove(oldPlane);
+        oldPlane.geometry.dispose();
+        oldPlane.material.dispose();
+      }
+      if (oldTexture) oldTexture.dispose();
     }
 
     function startVideo(entry) {
       if (videoState.id === entry.o.id) return;
       clearVideo();
 
+      const sources = videoSources();
+      if (sources.length === 0) {
+        entry.fail.video = true;
+        return;
+      }
+
       const video = document.createElement("video");
       video.crossOrigin = "anonymous";
-      video.src = cfg.videoFile;
       video.loop = true;
       video.muted = !soundEnabled;   // 자동 재생을 위해 기본 음소거
       video.playsInline = true;
@@ -267,27 +530,56 @@
 
       videoState.id = entry.o.id;
       videoState.video = video;
+      videoState.sourceIndex = 0;
+
+      const tryNextSource = (reason) => {
+        if (videoState.video !== video) return;
+        console.warn("[AR] 영상 실패:", sources[videoState.sourceIndex], reason);
+        if (videoState.sourceIndex + 1 < sources.length) {
+          videoState.sourceIndex++;
+          video.src = sources[videoState.sourceIndex];
+          video.load();
+          if (videoState.timer) clearTimeout(videoState.timer);
+          videoState.timer = setTimeout(() => tryNextSource("시간 초과"), 8000);
+          return;
+        }
+        entry.fail.video = true;
+        clearVideo();
+        showToast("영상 파일을 찾지 못했어요: " + sources[0]);
+      };
 
       video.addEventListener("loadedmetadata", () => {
-        if (videoState.video !== video) return;           
+        if (videoState.video !== video) return;
         if (!video.videoWidth || !video.videoHeight) {
-          entry.fail.video = true;
-          clearVideo();
+          tryNextSource("크기 정보 없음");
           return;
+        }
+        if (videoState.timer) { clearTimeout(videoState.timer); videoState.timer = null; }
+
+        let w = cfg.panelWidth;
+        let h = w * video.videoHeight / video.videoWidth;
+        if (h > cfg.panelMaxHeight) {           // 세로 영상이 너무 커지지 않게
+          h = cfg.panelMaxHeight;
+          w = h * video.videoWidth / video.videoHeight;
         }
 
         const texture = new THREE.VideoTexture(video);
         texture.colorSpace = THREE.SRGBColorSpace;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
 
-        const w = cfg.panelWidth;
-        const h = w * video.videoHeight / video.videoWidth;
+        const material = new THREE.MeshBasicMaterial({
+          map: texture,
+          side: THREE.DoubleSide,
+          transparent: true,       // ★ 투명 알파 영상의 배경을 지웁니다
+          depthWrite: false,
+          toneMapped: false        // 촬영한 영상 색을 그대로
+        });
 
-        const plane = new THREE.Mesh(
-          new THREE.PlaneGeometry(w, h),
-          new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide })
-        );
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
 
         entry.videoPlane = plane;
+        entry.videoW = w;
         entry.videoH = h;
         entry.panels.add(plane);
         layoutPanels(entry);
@@ -295,21 +587,20 @@
         videoState.texture = texture;
         videoState.plane = plane;
 
-        soundButton.style.display = "block";
+        soundButton.hidden = false;
         updateSoundButton();
 
-        video.play().catch((error) => {
-          console.log("영상 재생 오류:", error);
-        });
+        const played = video.play();
+        if (played && played.catch) {
+          played.catch((error) => console.log("영상 재생 오류:", error));
+        }
       });
 
-      video.addEventListener("error", () => {
-        if (videoState.video !== video) return;
-        entry.fail.video = true;      // 영상 없음: 건너뜀
-        clearVideo();
-      });
+      video.addEventListener("error", () => tryNextSource("로드 오류"));
 
+      video.src = sources[0];
       video.load();
+      videoState.timer = setTimeout(() => tryNextSource("시간 초과"), 8000);
     }
 
     soundButton.addEventListener("click", async () => {
@@ -320,6 +611,7 @@
       try { await videoState.video.play(); } catch (e) { console.log("영상 재생 오류:", e); }
     });
 
+    // 15m 안의 가장 가까운 오브젝트 1개만 영상 재생
     function updateVideoTarget() {
       let best = null;
       active.forEach((e) => {
@@ -328,6 +620,7 @@
 
       const cur = videoState.id !== null ? active.get(videoState.id) : null;
 
+      // 15m 경계에서 깜빡이지 않도록 5m 여유를 두고 유지
       if (cur && cur.o.d <= cfg.videoRadius + 5 && !cur.fail.video) {
         if (best && best !== cur && best.o.d < cur.o.d - 3) startVideo(best);
         return;
@@ -337,46 +630,67 @@
       else clearVideo();
     }
 
+    /* ── 오브젝트 배치 ─────────────────────────────────────────── */
 
+    // 영상·이미지를 오브젝트 옆에 세로로 쌓기
     function layoutPanels(e) {
-      const base = e.o.lift;
-      const x = e.hasModel ? cfg.panelOffset : 0;
+      const base = e.o.elevation;
+      const halfMax = Math.max(e.videoW || 0, e.imgW || 0) / 2;
+      const x = e.hasModel ? (e.modelHalfW + cfg.panelGap + halfMax) : 0;
 
       if (e.imagePlane) {
         e.imagePlane.position.set(x, base + e.imgH / 2, 0);
       }
       if (e.videoPlane) {
-        const below = e.imgH ? e.imgH + cfg.panelGap : 0;
-        e.videoPlane.position.set(x, base + below + e.videoH / 2, 0);
+        const above = e.imagePlane ? e.imgH + cfg.panelGap : 0;
+        e.videoPlane.position.set(x, base + above + e.videoH / 2, 0);
+      }
+    }
+
+    // 애니메이션으로 파츠가 땅 아래로 내려가도 다시 위로 올립니다 (바닥 박힘 방지)
+    function keepAboveGround(entry) {
+      if (!entry.fit || entry.disposed || !entry.model) return;
+      entry.root.updateMatrixWorld(true);
+
+      const box = new THREE.Box3().setFromObject(entry.model);
+      const toContent = new THREE.Matrix4().copy(entry.content.matrixWorld).invert();
+      box.applyMatrix4(toContent);            // content 기준 좌표 (땅 = y 0)
+
+      const floor = entry.o.elevation;
+      if (box.min.y < floor - 0.01) {
+        const fix = floor - box.min.y;
+        entry.fit.position.y += fix;
+        console.log("[AR] 바닥 박힘 방지: +" + fix.toFixed(3) + "m 올림");
+        layoutPanels(entry);
       }
     }
 
     function addEntry(o) {
-      const root = new THREE.Group();      
-      const content = new THREE.Group();   
-      content.position.y = -cfg.eyeHeight;
+      const root = new THREE.Group();
+      const content = new THREE.Group();
+      content.position.y = -cfg.eyeHeight;   // 카메라 높이(눈높이)만큼 내려 땅을 기준으로
       root.add(content);
 
-      const panels = new THREE.Group();   
+      const panels = new THREE.Group();
       content.add(panels);
 
       const entry = {
         o, root, content, panels,
-        imagePlane: null, imgH: 0,
-        videoPlane: null, videoH: 0,
-        mixer: null,                       // glTF 애니메이션 재생기
-        hasModel: false,                   
+        fit: null, model: null, modelHalfW: 0,
+        imagePlane: null, imgW: 0, imgH: 0,
+        videoPlane: null, videoW: 0, videoH: 0,
+        mixer: null,
+        hasModel: false,
         disposed: false,
         fail: { model: false, image: false, video: false }
       };
 
-
       locar.add(root, o.lng, o.lat, 0);
       active.set(o.id, entry);
 
-      // 3D 모델
+      /* 3D 오브젝트 */
       gltfLoader.load(
-        cfg.modelFile,
+        o.file,
         (gltf) => {
           if (entry.disposed) { disposeObject(gltf.scene); return; }
 
@@ -390,18 +704,36 @@
           const maxDimension = Math.max(size.x, size.y, size.z);
           if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
             entry.fail.model = true;
+            renderStatus();
             return;
           }
 
+          // 원점을 바닥 중앙으로: 모델 최저점이 y=0 에 오게
           model.position.set(-center.x, -box.min.y, -center.z);
 
+          // 재질·그림자 관련 정리 (야외 라이팅에서 어둡게 나오지 않게)
+          model.traverse((child) => {
+            if (!child.isMesh) return;
+            child.frustumCulled = false;   // 애니메이션으로 바운딩 밖으로 나가도 사라지지 않게
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((m) => {
+              if (!m) return;
+              if (m.envMapIntensity !== undefined) m.envMapIntensity = 1.2;
+              m.needsUpdate = true;
+            });
+          });
+
           const fit = new THREE.Group();
-          fit.scale.setScalar(o.modelSize / maxDimension);
-          fit.position.y = o.lift;
+          fit.scale.setScalar(o.size / maxDimension);
+          fit.position.y = o.elevation;    // 땅에서 띄우는 높이
           fit.add(model);
           content.add(fit);
 
-          // 모델 안에 애니메이션이 있으면 계속 반복 재생
+          entry.fit = fit;
+          entry.model = model;
+          entry.modelHalfW = (size.x * (o.size / maxDimension)) / 2;
+
+          /* glTF 안에 애니메이션이 있으면 계속 반복 재생 */
           if (gltf.animations && gltf.animations.length > 0) {
             const mixer = new THREE.AnimationMixer(model);
             gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
@@ -410,34 +742,59 @@
 
           entry.hasModel = true;
           layoutPanels(entry);
+
+          // 스케일·애니메이션 반영 후 실제 최저점 다시 확인 (0.6초·2.5초 뒤 한 번 더)
+          keepAboveGround(entry);
+          setTimeout(() => keepAboveGround(entry), 600);
+          setTimeout(() => keepAboveGround(entry), 2500);
+
+          renderStatus();
         },
         undefined,
-        () => { entry.fail.model = true; }
+        (error) => {
+          console.warn("[AR] 모델 로드 실패:", o.file, error);
+          entry.fail.model = true;
+          renderStatus();
+        }
       );
 
-      // 이미지 패널
-      textureLoader.load(
-        cfg.imageFile,
-        (texture) => {
-          if (entry.disposed) { texture.dispose(); return; }
+      /* 이미지 패널 (선택) */
+      if (cfg.imageFile) {
+        textureLoader.load(
+          cfg.imageFile,
+          (texture) => {
+            if (entry.disposed) { texture.dispose(); return; }
 
-          texture.colorSpace = THREE.SRGBColorSpace;
-          const w = cfg.panelWidth;
-          const h = w * texture.image.height / texture.image.width;
+            texture.colorSpace = THREE.SRGBColorSpace;
 
-          const plane = new THREE.Mesh(
-            new THREE.PlaneGeometry(w, h),
-            new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide })
-          );
+            let w = cfg.imageSize;
+            let h = w * texture.image.height / texture.image.width;
+            if (h > cfg.panelMaxHeight) {
+              h = cfg.panelMaxHeight;
+              w = h * texture.image.width / texture.image.height;
+            }
 
-          entry.imagePlane = plane;
-          entry.imgH = h;
-          panels.add(plane);
-          layoutPanels(entry);
-        },
-        undefined,
-        () => { entry.fail.image = true; }
-      );
+            const plane = new THREE.Mesh(
+              new THREE.PlaneGeometry(w, h),
+              new THREE.MeshBasicMaterial({
+                map: texture,
+                side: THREE.DoubleSide,
+                transparent: true,
+                depthWrite: false,
+                toneMapped: false
+              })
+            );
+
+            entry.imagePlane = plane;
+            entry.imgW = w;
+            entry.imgH = h;
+            panels.add(plane);
+            layoutPanels(entry);
+          },
+          undefined,
+          () => { entry.fail.image = true; }
+        );
+      }
     }
 
     function removeEntry(id) {
@@ -474,31 +831,40 @@
       renderStatus();
     }
 
-
-    // 이 페이지의 오브젝트 1개 준비 (위치는 위쪽 OBJECT_LAT, OBJECT_LNG)
+    /* ── 이 페이지의 오브젝트 준비 ─────────────────────────────── */
     function setupObject() {
       const lat = num(OBJECT_LAT), lng = num(OBJECT_LNG);
-      if (!isFinite(lat) || !isFinite(lng)) {
-        throw new Error("index.html 위쪽의 OBJECT_LAT, OBJECT_LNG 에 좌표를 넣어 주세요");
+      if (!isFinite(lat) || !isFinite(lng) || (lat === 0 && lng === 0)) {
+        throw new Error("맨 위 OBJECT_LAT · OBJECT_LNG 에 공원 위도·경도를 넣어 주세요");
       }
 
       objects = [{
         id: 1,
         lat, lng,
-        lift: cfg.lift,
-        modelSize: cfg.modelSize
+        file: cfg.modelFile,
+        size: cfg.modelSize,
+        elevation: cfg.elevation
       }];
+
+      if (EXTRA_OBJECT.use) {
+        const elat = num(EXTRA_OBJECT.lat), elng = num(EXTRA_OBJECT.lng);
+        if (isFinite(elat) && isFinite(elng) && !(elat === 0 && elng === 0)) {
+          objects.push({
+            id: 2,
+            lat: elat, lng: elng,
+            file: EXTRA_OBJECT.file,
+            size: EXTRA_OBJECT.size,
+            elevation: EXTRA_OBJECT.elevation
+          });
+        }
+      }
     }
 
-
-    // 카메라 + GPS 시작
+    /* ── 카메라 + GPS 시작 ─────────────────────────────────────── */
     async function startAR() {
 
       if (started || starting) return;
-
       starting = true;
-
-      status.textContent = "카메라 권한 확인 중...";
       startButton.style.display = "none";
 
       try {
@@ -518,21 +884,50 @@
           deviceOrientationOptions: { enabled: true, enablePermissionDialog: true }
         });
 
-        // 조명
-        app.scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
-        directionalLight.position.set(1, 2, 3);
-        app.scene.add(directionalLight);
+        /* ── 라이팅: 야외에서 어둡거나 밋밋하지 않게 ───────────────
+           하늘/땅 반사광(Hemisphere) + 태양(Directional) + 반대편 보조광 + 약한 Ambient */
+        app.scene.add(new THREE.AmbientLight(0xffffff, 0.35));
 
-        // 이미지/영상이 사용자 쪽을 바라보게 회전
-        app.scene.onBeforeRender = (renderer, scene, camera) => {
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x8a94a3, 1.35);
+        hemi.position.set(0, 20, 0);
+        app.scene.add(hemi);
+
+        const sun = new THREE.DirectionalLight(0xfff4e2, 2.6);
+        sun.position.set(4, 8, 6);
+        app.scene.add(sun);
+
+        const rim = new THREE.DirectionalLight(0xbcd4ff, 0.9);
+        rim.position.set(-6, 3, -5);
+        app.scene.add(rim);
+
+        /* ── 렌더러: 톤매핑 + 해상도 ───────────────────────────── */
+        app.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        app.renderer.toneMappingExposure = 1.05;
+        app.renderer.outputColorSpace = THREE.SRGBColorSpace;
+        app.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        app.renderer.setSize(window.innerWidth, window.innerHeight);
+
+        /* 금속 재질(metallic 1.0)이 새까맣게 나오지 않도록 환경광을 한 장 구워 둡니다 */
+        try {
+          const pmrem = new THREE.PMREMGenerator(app.renderer);
+          const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+          app.scene.environment = envRT.texture;
+          app.scene.environmentIntensity = 0.55;
+          pmrem.dispose();
+        } catch (e) {
+          console.warn("[AR] 환경맵 생략:", e);
+        }
+
+        /* ── 영상·이미지가 항상 사용자 쪽을 보게 + 애니메이션 갱신 ── */
+        app.scene.onBeforeRender = () => {
           const delta = clock.getDelta();
-          camera.getWorldPosition(camWorld);
+          app.camera.getWorldPosition(camWorld);
           active.forEach((e) => {
             if (e.mixer) e.mixer.update(delta);
             e.root.getWorldPosition(objWorld);
             e.panels.rotation.y = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
           });
+          if (nearestObject) updateCompass();
         };
 
         locar = await app.start();
@@ -544,7 +939,7 @@
         });
 
         locar.on("gpserror", (e) => {
-          status.textContent = "위치 오류: " + (e.message || e.code);
+          showToast("위치 오류: " + (e.message || e.code), true);
         });
 
         await locar.startGps();
@@ -564,23 +959,19 @@
       } catch (error) {
 
         console.error("AR 시작 오류:", error);
-
         starting = false;
 
-        status.textContent = (error && (error.message || error.code)) || "카메라를 시작할 수 없습니다";
+        showToast((error && (error.message || error.code)) || "카메라를 시작할 수 없습니다", true);
         startButton.style.display = "block";
-
       }
-
     }
 
     startAR();
 
-    // 실패했을 때 다시 시작
+    // 실패했을 때 다시 시작 (설정을 고친 뒤 재시도)
     startButton.addEventListener("click", () => location.reload());
 
-
-    // 초기화
+    // 초기화 (회전·크기 조절은 없습니다 — 위치 기반만)
     document.getElementById("reset").addEventListener("click", () => location.reload());
 
   </script>
