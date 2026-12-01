@@ -620,8 +620,8 @@
 
       const cur = videoState.id !== null ? active.get(videoState.id) : null;
 
-      // 15m 경계에서 깜빡이지 않도록 5m 여유를 두고 유지
-      if (cur && cur.o.d <= cfg.videoRadius + 5 && !cur.fail.video) {
+      // 15m 경계에서 깜빡이지 않도록 2m 여유를 두고 유지
+      if (cur && cur.o.d <= cfg.videoRadius + 2 && !cur.fail.video) {
         if (best && best !== cur && best.o.d < cur.o.d - 3) startVideo(best);
         return;
       }
@@ -634,7 +634,7 @@
 
     // 영상·이미지를 오브젝트 옆에 세로로 쌓기
     function layoutPanels(e) {
-      const base = e.o.elevation;
+      const base = (e.hasModel && e.fit) ? e.fit.position.y : e.o.elevation;
       const halfMax = Math.max(e.videoW || 0, e.imgW || 0) / 2;
       const x = e.hasModel ? (e.modelHalfW + cfg.panelGap + halfMax) : 0;
 
