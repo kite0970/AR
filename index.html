@@ -167,7 +167,7 @@
 
     // 모델의 기본(초기화) 위치: 마커(포스터 전체) 속 파란 레이저 기기 자리
     // 앞으로 나온(z) 모델의 하단이 아래 영상 영역을 덮지 않도록 조금 위로 올려 둠
-    // 3floor 모델은 높이(0.27)가 낮아 영상 바로 위 여백 가운데에 오도록 살짝 올림
+    // 3floor 모델은 높이(약 0.47)가 낮아 영상 바로 위 여백 가운데에 오도록 살짝 올림
     const modelHome = new THREE.Vector3(0.06, -0.12, 0);
     modelMoveGroup.position.copy(modelHome);
 
@@ -184,8 +184,14 @@
     scene.add(directionalLight);
 
     // 콘텐츠 설정
-    const TARGET_MODEL_SIZE = 0.65;
-    // 모델을 마커 평면 뒤로 파묻히지 않게 포스터 앞으로 띄우는 거리 (모델 깊이 0.65 기준)
+    // 모델을 마커(포스터) 가로 길이 1보다 조금 크게 키워 잘 보이도록 함
+    const TARGET_MODEL_SIZE = 1.15;
+
+    // 자동 회전: 정면(0도)을 기준으로 좌우 90도, 합쳐서 180도 안에서만 부드럽게 왕복
+    // (뒷면이 카메라 쪽으로 완전히 돌아가지 않도록)
+    const AUTO_ROTATE_AMPLITUDE = Math.PI / 2;  // ±90도
+    const AUTO_ROTATE_PERIOD = 14;              // 좌→우→좌 한 번 왕복에 걸리는 시간(초)
+    // 모델을 마커 평면 뒤로 파묻히지 않게 포스터 앞으로 띄우는 거리
     const MODEL_HEIGHT_OFFSET = 0.22;
     // 콘텐츠 urls
     const VIDEO_FILE = "./video_AR.mp4";
@@ -206,6 +212,12 @@
     const VIDEO_BAR_OFFSET = 0.05;       // 영상과 바 중심까지 거리
 
     let modelRoot = null;
+    // 자동 회전을 담을 그룹 (모델 로딩 후 생성)
+    let orientationGroup = null;
+    // 자동 회전 경과 시간 (초기화 버튼에서 0으로 되돌림)
+    let autoRotateTime = 0;
+    // 손가락으로 만지는 동안에는 자동 회전을 잠시 멈춤
+    let autoRotatePaused = false;
     let initialFitScale = 1;
 
     // glTF 애니메이션 재생
@@ -823,7 +835,7 @@
         modelRoot.add(model);
 
         // 기존 방향 및 위치 유지
-        const orientationGroup = new THREE.Group();
+        orientationGroup = new THREE.Group();
 
         // 모델이 이미 Y축이 위인 상태라 추가 회전 없이 그대로 세우면
         // 마커를 비췄을 때 3층 단면(정면)이 바로 보임
@@ -890,6 +902,23 @@
     };
 
 
+    // 자동 회전
+    // orientationGroup을 sin 곡선으로 -90도 ~ +90도(총 180도) 사이에서 회전시킴
+    // sin은 양 끝에서 속도가 0이 되어 천천히 방향을 바꾸므로 끊김 없이 왕복함
+    function updateAutoRotation(delta) {
+
+      if (!orientationGroup || autoRotatePaused) return;
+
+      autoRotateTime += delta;
+
+      const phase = (autoRotateTime / AUTO_ROTATE_PERIOD) * Math.PI * 2;
+
+      orientationGroup.rotation.y =
+        Math.sin(phase) * AUTO_ROTATE_AMPLITUDE;
+
+    }
+
+
     // 카메라 시작
     async function startAR() {
 
@@ -910,6 +939,8 @@
         renderer.setAnimationLoop(() => {
           const delta = clock.getDelta();
           if (mixer) mixer.update(delta);
+
+          updateAutoRotation(delta);
 
           updateVideoBar();
           renderer.render(scene, camera);
@@ -948,6 +979,13 @@
       // 이미지 위치(영상 아래쪽 기본 위치) 및 크기 초기화
       imageMoveGroup.position.copy(imageHome);
       imageMoveGroup.scale.set(1, 1, 1);
+
+      // 자동 회전도 정면(0도)부터 다시 시작
+      autoRotateTime = 0;
+
+      if (orientationGroup) {
+        orientationGroup.rotation.y = 0;
+      }
 
       if (!modelRoot) return;
 
@@ -1213,6 +1251,9 @@
 
       e.preventDefault();
 
+      // 손가락이 닿아 있는 동안은 자동 회전을 멈춰서 직접 돌리기 쉽게 함
+      autoRotatePaused = true;
+
       activePointers.set(e.pointerId, {
         x: e.clientX,
         y: e.clientY
@@ -1455,6 +1496,9 @@
       singleStartTarget = null;
 
       activePointers.delete(e.pointerId);
+
+      // 손가락을 모두 떼면 자동 회전 재개
+      autoRotatePaused = activePointers.size > 0;
 
       // 두 손가락 상태가 끝나면 이동 기준점 및 대상 해제
       dragHasPrev = false;
