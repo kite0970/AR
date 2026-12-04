@@ -167,7 +167,8 @@
 
     // 모델의 기본(초기화) 위치: 마커(포스터 전체) 속 파란 레이저 기기 자리
     // 앞으로 나온(z) 모델의 하단이 아래 영상 영역을 덮지 않도록 조금 위로 올려 둠
-    const modelHome = new THREE.Vector3(0.06, -0.23, 0);
+    // 3floor 모델은 높이(0.27)가 낮아 영상 바로 위 여백 가운데에 오도록 살짝 올림
+    const modelHome = new THREE.Vector3(0.06, -0.12, 0);
     modelMoveGroup.position.copy(modelHome);
 
     // 조명
@@ -189,7 +190,11 @@
     // 콘텐츠 urls
     const VIDEO_FILE = "./video_AR.mp4";
     const IMAGE_FILE = "./targets.mind";
-    const MODEL_FILE = "./Laser.gltf";
+    const MODEL_FILE = "./floor_3%20model.glb";
+
+    // 유리 재질 이름 (이 이름의 재질만 반투명으로 바꿈)
+    const GLASS_MATERIAL_KEYWORD = "glass";
+    const GLASS_OPACITY = 0.35;
 
     // 영상과 이미지 사이 간격 (마커 가로 길이 1 기준)
     // 영상 아래에 재생바 0.15
@@ -746,6 +751,43 @@
 
         const model = gltf.scene;
 
+        // glTF의 'glass' 재질만 반투명으로 바꿔 회색으로 보이던 유리면을 투명하게
+        model.traverse((child) => {
+
+          if (!child.isMesh) return;
+
+          const materials = Array.isArray(child.material)
+            ? child.material
+            : [child.material];
+
+          materials.forEach((material) => {
+
+            if (!material) return;
+
+            const name = (material.name || "").toLowerCase();
+
+            if (!name.includes(GLASS_MATERIAL_KEYWORD)) return;
+
+            material.transparent = true;
+            material.opacity = GLASS_OPACITY;
+            material.depthWrite = false;
+
+            // 회색으로 보이던 원인(어두운 기본색 + 회색 발광) 제거
+            material.color.set(0xffffff);
+
+            if (material.emissive) {
+              material.emissive.set(0x000000);
+            }
+
+            material.metalness = 0.1;
+            material.roughness = 0.05;
+            material.side = THREE.DoubleSide;
+            material.needsUpdate = true;
+
+          });
+
+        });
+
         const box = new THREE.Box3().setFromObject(model);
 
         const size = new THREE.Vector3();
@@ -783,7 +825,9 @@
         // 기존 방향 및 위치 유지
         const orientationGroup = new THREE.Group();
 
-        orientationGroup.rotation.x = 0.12;
+        // 모델이 이미 Y축이 위인 상태라 추가 회전 없이 그대로 세우면
+        // 마커를 비췄을 때 3층 단면(정면)이 바로 보임
+        orientationGroup.rotation.x = 0;
         orientationGroup.position.z = MODEL_HEIGHT_OFFSET;
 
         orientationGroup.add(modelRoot);
