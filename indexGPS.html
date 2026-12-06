@@ -720,7 +720,7 @@
 
     /* ── 3D 오브젝트 ──────────────────────────────────────────────── */
     const MODEL_FILE = "./floor_3%20model.glb";  // ← 새 .glb / .gltf 파일명
-    const MODEL_SIZE = 5.0;             // 가장 긴 변 길이(m) — 교수님 수치 5.0
+    const MODEL_SIZE = 2.6;             // 가장 긴 변 길이(m) — 공원에서 화면에 맞게 축소
 
     /* ── 10초 투명 알파 영상: 사파리용 / 크롬용 두 버전 ─────────────
        사파리 = HEVC with alpha (.mov) / 크롬 = VP9 with alpha (.webm)
@@ -771,10 +771,10 @@
     const GLASS_MATERIAL_KEYWORD = "glass";
     const GLASS_OPACITY = 0.35;
 
-    // 자동 회전: 정면(0도)을 기준으로 좌우 90도, 합쳐서 180도 안에서만 부드럽게 왕복
-    // (뒷면이 카메라 쪽으로 완전히 돌아가지 않도록)
-    const AUTO_ROTATE_AMPLITUDE = Math.PI / 2;  // ±90도
-    const AUTO_ROTATE_PERIOD = 14;              // 좌→우→좌 한 번 왕복에 걸리는 시간(초)
+    // 자동 회전: 정면(0도)을 기준으로 좌우 20도, 합쳐서 40도 안에서만 살짝 왕복
+    // (정면에서 크게 벗어나지 않도록)
+    const AUTO_ROTATE_AMPLITUDE = 20 * Math.PI / 180;  // ±20도 (총 40도)
+    const AUTO_ROTATE_PERIOD = 10;                     // 좌→우→좌 한 번 왕복에 걸리는 시간(초)
 
     /* ══════════════════════════════════════════════════════════════════
        ②  내부 설정 (보통은 건드릴 필요 없음)
