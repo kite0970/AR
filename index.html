@@ -51,6 +51,8 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      line-height: 1.72;
+      letter-spacing: -0.01em;
     }
 
     #container {
@@ -323,25 +325,25 @@
     .card {
       flex: 0 0 100%;
       min-width: 0;
-      padding: 13px 18px 12px;
+      padding: 18px 20px 16px;
     }
 
     .card h2 {
-      margin: 0 0 6px;
+      margin: 0;
       font-size: 15px;
       font-weight: 600;
-      line-height: 1.35;
-      letter-spacing: -0.022em;
+      line-height: 1.45;
+      letter-spacing: -0.018em;
       color: var(--txt);
       word-break: keep-all;
       text-shadow: var(--ink-shadow);
     }
 
     .card p {
-      margin: 0;
+      margin: 10px 0 0;
       font-size: 11.8px;
-      line-height: 1.55;
-      letter-spacing: -0.012em;
+      line-height: 1.72;
+      letter-spacing: -0.01em;
       color: var(--txt-2);
       word-break: keep-all;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), 0 2px 10px rgba(0, 0, 0, 0.26);
@@ -352,7 +354,7 @@
       align-items: center;
       gap: 5px;
       height: 30px;
-      margin-top: 9px;
+      margin-top: 14px;
       padding: 0 14px;
       border: 1px solid var(--pill-stroke);
       border-radius: 999px;
@@ -384,8 +386,8 @@
       position: relative;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 4px;
-      margin-top: 10px;
+      gap: 6px;
+      margin-top: 12px;
       padding-left: 11px;
       /* 층을 잇는 세로 연결선 (첫 줄·마지막 줄 동그라미 중심까지만) */
       background-image: linear-gradient(
@@ -406,7 +408,7 @@
       align-items: baseline;
       gap: 6px;
       min-width: 0;
-      padding: 4px 9px;
+      padding: 7px 12px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.13);
@@ -527,22 +529,27 @@
 
     @media (max-height: 700px) {
       .card {
-        padding: 11px 18px 10px;
+        padding: 14px 18px 13px;
       }
 
       .card h2 {
         font-size: 14.5px;
-        margin-bottom: 5px;
+        line-height: 1.42;
       }
 
       .card p {
         font-size: 11.6px;
-        line-height: 1.52;
+        line-height: 1.66;
+        margin-top: 8px;
       }
 
       .cta {
         height: 29px;
-        margin-top: 8px;
+        margin-top: 12px;
+      }
+
+      .floor {
+        padding: 6px 10px;
       }
 
       #docentNav {
@@ -589,19 +596,19 @@
       <div id="docentTrack">
 
         <article class="card">
-          <h2>닫힌 공학관을, 열린 공간으로</h2>
-          <p>옛 2공학관의 벽을 걷어내고 가운데를 비웠어요. 층과 층, 사람과 사람이 서로 보이도록 다시 설계했어요.</p>
-          <button id="ctaDocent" class="cta" type="button">공간 이야기 자세히 보기 <span aria-hidden="true">›</span></button>
+          <h2>새로운 2공학관, OPEN IDEA</h2>
+          <p>배움과 작업이 따로 머물던 옛 2공학관을 허물고 새롭게 연 OPEN IDEA입니다. 막혀 있던 벽 대신 중앙 보이드(VOID)를 비워, 층과 층, 사람과 사람의 시선이 자연스럽게 이어지도록 설계했습니다.</p>
+          <button id="ctaDocent" class="cta" type="button">3층 전시 이어서 보기 <span aria-hidden="true">›</span></button>
         </article>
 
         <article class="card">
-          <h2>3층 · IDEA WORKS</h2>
-          <p>2층에서 그린 도면이 이곳에서 3D 프린터와 레이저 커터로 실제 형태가 돼요. 완성된 작업은 옆의 OPEN REVIEW에서 서로 나눠요.</p>
+          <h2>지금 보시는 곳은 3층, IDEA WORKS입니다</h2>
+          <p>2층 스튜디오에서 구상한 아이디어가 이곳 3D 프린터와 레이저 커터를 거쳐 실제 형태로 태어납니다. 완성된 작업은 바로 옆 오픈 스튜디오와 3.5층 OPEN REVIEW로 이어집니다.</p>
         </article>
 
         <article class="card">
-          <h2>4F → 1F</h2>
-          <p>1층의 대화가 2층에서 설계가 되고, 3층에서 손에 잡히는 결과물이 돼요.</p>
+          <h2>층을 따라 흐르는 작업의 여정</h2>
+          <p>1층의 대화에서 시작된 생각이 2층의 설계와 3층의 제작을 거쳐 4층의 전시로 완성됩니다.</p>
           <div class="floors">
             <div class="floor"><b>4F</b><span class="nm">IDEA SHARE</span><span class="kr">전시</span></div>
             <div class="floor"><b>3.5F</b><span class="nm">OPEN REVIEW</span><span class="kr">공개 발표</span></div>
