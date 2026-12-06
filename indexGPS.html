@@ -731,7 +731,7 @@
     <div class="bar"><span id="barFill"></span></div>
 
     <div class="row">
-      <p class="hint">30m 안에서 건물이 나타나요. 뒤로 돌아 서서 위쪽 <b>여기 띄우기</b>를 누르면 지금 보는 방향 12m 앞으로 건물이 옮겨져요. 영상까지 한 화면에 담으려면 8~12m 뒤에서 찍어 주세요.</p>
+      <p class="hint">페이지를 열면 <b>지금 폰이 향한 방향 12m 앞</b>에 건물이 한 번 자동으로 떠요. 다른 방향에 놓고 싶으면 <b>여기 띄우기</b>를 누르면 그 방향 12m 앞으로 옮겨져요. 영상까지 한 화면에 담으려면 8~12m 뒤에서 찍어 주세요.</p>
     </div>
 
     <div class="row">
@@ -933,6 +933,12 @@
     let nearestObject = null;   // 가장 가까운 오브젝트 (나침반용)
     let started = false;
     let starting = false;
+    let autoPlaced = false;     // 페이지를 열 때 한 번 자동으로 앞에 놓았는지
+    let orientationFirstAt = 0;   // 기기 방향 값이 처음 들어온 시각 (ms)
+    let autoPlaceTimer = null;
+    let stableHeading = null;     // 방향이 멈춘 것으로 본 각도
+    let stableSince = 0;
+    let autoPlaceDeadline = 0;    // 계속 흔들려도 이 시각이 지나면 현재 방향으로 배치
 
     // 자동 회전 경과 시간 (초)
     let autoRotateTime = 0;
@@ -1804,6 +1810,9 @@
         started = true;
         starting = false;
 
+        // 위치·방향이 둘 다 준비되는 대로 한 번만 자동 배치
+        scheduleAutoPlace();
+
         renderStatus();
 
       } catch (error) {
@@ -1826,12 +1835,69 @@
     // 재배치 (위치·방향을 다시 잡음)
     document.getElementById("reset").addEventListener("click", () => location.reload());
 
+    /* ── 열자마자 한 번 자동 배치 ────────────────────────────────
+       GPS 위치(user)와 기기 방향(나침반)이 둘 다 준비되면, 폰이 지금
+       향한 방향 12m 앞으로 건물을 한 번만 옮겨 놓습니다.
+       그 뒤로는 세계 좌표에 그대로 고정되어 카메라를 돌려도 따라오지 않고,
+       다시 놓고 싶을 때만 '여기 띄우기'나 '↻ 재배치'를 씁니다. */
+
+    (function watchFirstOrientation() {
+      const mark = (e) => {
+        if (!e || orientationFirstAt) return;
+        const hasAlpha = typeof e.alpha === "number";
+        const hasCompass = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0;
+        if (hasAlpha || hasCompass) orientationFirstAt = performance.now();
+      };
+      window.addEventListener("deviceorientationabsolute", mark, true);
+      window.addEventListener("deviceorientation", mark, true);
+    })();
+
+    function headingGap(a, b) {
+      return Math.abs(((a - b + 540) % 360) - 180);
+    }
+
+    function scheduleAutoPlace() {
+      if (autoPlaceTimer || autoPlaced) return;
+      autoPlaceTimer = setInterval(tryAutoPlace, 200);
+    }
+
+    function stopAutoPlaceTimer() {
+      if (autoPlaceTimer) { clearInterval(autoPlaceTimer); autoPlaceTimer = null; }
+    }
+
+    function tryAutoPlace() {
+      if (autoPlaced || !started || !user || !app || !locar) return;
+
+      // 나침반 값이 아직 안 들어왔으면, 기본 카메라 방향(북)으로 놓아 버리지 않게 대기
+      if (!orientationFirstAt) return;
+
+      const now = performance.now();
+      if (now - orientationFirstAt < 600) return;   // 센서가 제 방향을 잡을 시간
+
+      const heading = cameraHeadingDeg();
+      if (heading === null || !isFinite(heading)) return;
+
+      // 폰을 들고 돌리는 중이면 방향이 멈춘 뒤에 놓습니다 (±6° 안이면 멈춘 것으로 봄)
+      if (stableHeading === null || headingGap(heading, stableHeading) > 6) {
+        stableHeading = heading;
+        stableSince = now;
+        if (!autoPlaceDeadline) autoPlaceDeadline = now + 8000;
+        return;
+      }
+      if (now - stableSince < 250 && now < autoPlaceDeadline) return;
+
+      // 성공하면 placeAhead 안에서 autoPlaced = true 가 되며 타이머도 멈춥니다
+      placeAhead({ silent: true });
+    }
+
     /* ── '이 방향 앞에 놓기' ─────────────────────────────────────
        등 뒤(학교 쪽)로 돌아 서서 누르면, 지금 카메라가 보는 방향
        12m 앞으로 건물을 옮기고 그 자리에서 정면이 나를 보게 돌립니다. */
     const placeAheadButton = document.getElementById("placeAhead");
 
-    function placeAhead() {
+    function placeAhead(options = {}) {
+      const silent = !!(options && options.silent);
+
       if (!app || !locar) {
         showToast("카메라가 아직 준비되지 않았어요. 잠시 뒤 다시 눌러 주세요.", true);
         return;
@@ -1844,9 +1910,13 @@
       const heading = cameraHeadingDeg();
       const o = objects[0];
       if (heading === null || !o) {
-        showToast("방향을 읽지 못했어요. 잠시 뒤 다시 눌러 주세요.", true);
+        if (!silent) showToast("방향을 읽지 못했어요. 잠시 뒤 다시 눌러 주세요.", true);
         return;
       }
+
+      // 여기까지 왔으면 배치 확정 — 자동 배치는 이 한 번뿐입니다
+      autoPlaced = true;
+      stopAutoPlaceTimer();
 
       // 지금 서 있는 자리에서 바라보는 방향 12m 앞 좌표
       const dest = offsetLatLng(user.lat, user.lng, heading, PLACE_AHEAD_M);
@@ -1876,14 +1946,18 @@
       renderStatus();
       setGpsOpen(false);   // 바로 촬영할 수 있게 패널은 접어 둡니다
 
-      showToast("현재 바라보는 방향 " + PLACE_AHEAD_M + "m 앞에 배치했어요");
+      if (silent) {
+        showToast("지금 보는 방향 " + PLACE_AHEAD_M + "m 앞에 띄웠어요 · 다른 방향은 ↻ 재배치");
+      } else {
+        showToast("현재 바라보는 방향 " + PLACE_AHEAD_M + "m 앞에 배치했어요");
+      }
     }
 
-    placeAheadButton.addEventListener("click", placeAhead);
+    placeAheadButton.addEventListener("click", () => placeAhead());
 
     // 상단 원터치 '여기 띄우기' — GPS 패널을 열지 않아도 바로 배치
     const placeHereButton = document.getElementById("placeHere");
-    placeHereButton.addEventListener("click", placeAhead);
+    placeHereButton.addEventListener("click", () => placeAhead());
 
     /* ── 상단 GPS 알약: 누르면 상세 패널 접기·펼치기 ──────────── */
     let gpsOpen = false;
