@@ -21,14 +21,18 @@
     }
 
     :root {
-      --blue: #2563EB;
-      --blue-2: #3B82F6;
-      --ink: #0F172A;
-      --body: #334155;
-      --muted: #64748B;
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.55);
-      --hairline: rgba(15, 23, 42, 0.07);
+      --glass-fill: rgba(24, 26, 32, 0.36);
+      --glass-fill-soft: rgba(30, 32, 38, 0.38);
+      --glass-stroke: rgba(255, 255, 255, 0.26);
+      --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 16px 40px rgba(0, 0, 0, 0.28);
+      --txt: #ffffff;
+      --txt-2: rgba(255, 255, 255, 0.78);
+      --txt-3: rgba(255, 255, 255, 0.52);
+      --pill-fill: rgba(255, 255, 255, 0.16);
+      --pill-stroke: rgba(255, 255, 255, 0.28);
+      --hairline: rgba(255, 255, 255, 0.14);
+      --ink-shadow: 0 1px 10px rgba(0, 0, 0, 0.38);
     }
 
     html,
@@ -40,7 +44,7 @@
       margin: 0;
       background: #000;
       overflow: hidden;
-      color: var(--ink);
+      color: var(--txt);
       font-family: "Pretendard Variable", Pretendard, "SUIT", -apple-system,
         BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -63,14 +67,16 @@
       background: transparent;
     }
 
-    /* ---------- 프로스티드 글래스 기본형 ---------- */
+    /* ---------- visionOS 스모크 글래스 기본형 ---------- */
     .glass {
-      background: var(--glass);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      backdrop-filter: blur(18px) saturate(180%);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      background:
+        linear-gradient(152deg, rgba(255, 255, 255, 0.10) 0%,
+          rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0) 68%),
+        var(--glass-fill);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid var(--glass-stroke);
+      box-shadow: var(--glass-shadow);
     }
 
     #status {
@@ -79,15 +85,16 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 25;
-      padding: 6px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
-      color: #1E293B;
-      background: rgba(255, 255, 255, 0.62);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: var(--txt-2);
+      background: rgba(24, 26, 32, 0.34);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 400;
       letter-spacing: -0.01em;
       white-space: nowrap;
       pointer-events: none;
@@ -101,35 +108,46 @@
       transform: translate(-50%, -50%);
       z-index: 40;
       padding: 15px 26px;
-      border: 1px solid rgba(255, 255, 255, 0.5);
+      border: 1px solid var(--pill-stroke);
       border-radius: 999px;
-      background: linear-gradient(135deg, var(--blue-2), var(--blue));
-      color: #fff;
+      background:
+        linear-gradient(152deg, rgba(255, 255, 255, 0.12) 0%,
+          rgba(255, 255, 255, 0.02) 60%),
+        rgba(24, 26, 32, 0.5);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      backdrop-filter: blur(26px) saturate(160%);
+      color: var(--txt);
       font-family: inherit;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: -0.01em;
-      box-shadow: 0 14px 34px rgba(37, 99, 235, 0.42);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
       touch-action: manipulation;
     }
 
     #soundButton {
       display: none;
       position: fixed;
-      top: calc(92px + env(safe-area-inset-top));
+      top: calc(94px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 26;
-      padding: 8px 15px;
-      border: 1px solid rgba(255, 255, 255, 0.5);
+      padding: 8px 16px;
+      border: 1px solid var(--pill-stroke);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.72);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      color: var(--blue);
+      background:
+        linear-gradient(152deg, rgba(255, 255, 255, 0.12) 0%,
+          rgba(255, 255, 255, 0.02) 60%),
+        rgba(24, 26, 32, 0.4);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      color: var(--txt);
       font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       touch-action: manipulation;
     }
 
@@ -152,35 +170,36 @@
       gap: 7px;
       min-width: 0;
       height: 38px;
-      padding: 0 14px;
+      padding: 0 15px;
       border-radius: 999px;
       pointer-events: auto;
     }
 
     #brand .pulse {
       flex: none;
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--blue);
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
     }
 
     #brand .b1 {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--txt);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-shadow: var(--ink-shadow);
     }
 
     #brand .b2 {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--blue);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--txt-3);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -200,9 +219,9 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      color: var(--ink);
+      color: var(--txt);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
       touch-action: manipulation;
       transition: transform 0.16s ease, background 0.2s ease, color 0.2s ease;
@@ -213,10 +232,11 @@
     }
 
     .iconbtn.on {
-      color: #fff;
-      background: linear-gradient(180deg, var(--blue-2), var(--blue));
-      border-color: rgba(255, 255, 255, 0.42);
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
+      background:
+        linear-gradient(152deg, rgba(255, 255, 255, 0.14) 0%,
+          rgba(255, 255, 255, 0.04) 60%),
+        rgba(255, 255, 255, 0.20);
+      border-color: rgba(255, 255, 255, 0.40);
     }
 
     /* ---------- 하단 도슨트 카드 ---------- */
@@ -228,7 +248,7 @@
       z-index: 20;
       max-width: 440px;
       margin: 0 auto;
-      border-radius: 22px;
+      border-radius: 26px;
       overflow: hidden;
       transform: translateY(0);
       transition: transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -236,41 +256,42 @@
     }
 
     #docent.collapsed {
-      transform: translateY(calc(100% - 42px));
+      transform: translateY(calc(100% - 44px));
     }
 
     #docentHandle {
       display: flex;
       align-items: center;
-      gap: 8px;
-      height: 42px;
-      padding: 0 16px;
+      gap: 9px;
+      height: 44px;
+      padding: 0 18px;
       border-bottom: 1px solid var(--hairline);
       cursor: pointer;
     }
 
     #docentHandle .grab {
       flex: none;
-      width: 26px;
+      width: 30px;
       height: 3px;
       border-radius: 2px;
-      background: rgba(15, 23, 42, 0.18);
+      background: rgba(255, 255, 255, 0.34);
     }
 
     #docentHandle .hl {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: var(--blue);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--txt);
       white-space: nowrap;
+      text-shadow: var(--ink-shadow);
     }
 
     #handleHint {
       margin-left: auto;
       font-size: 10.5px;
-      font-weight: 600;
+      font-weight: 400;
       letter-spacing: -0.01em;
-      color: var(--muted);
+      color: var(--txt-3);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -278,8 +299,8 @@
 
     #docentHandle .chev {
       flex: none;
-      font-size: 10px;
-      color: #94A3B8;
+      font-size: 9px;
+      color: var(--txt-3);
       transition: transform 0.3s ease;
     }
 
@@ -301,70 +322,60 @@
     .card {
       flex: 0 0 100%;
       min-width: 0;
-      padding: 11px 16px 4px;
-    }
-
-    .eyebrow {
-      margin-bottom: 4px;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: var(--blue);
+      padding: 13px 18px 8px;
     }
 
     .card h2 {
-      margin: 0 0 5px;
-      font-size: 14.5px;
-      font-weight: 800;
-      line-height: 1.32;
-      letter-spacing: -0.02em;
-      color: var(--ink);
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.022em;
+      color: var(--txt);
       word-break: keep-all;
+      text-shadow: var(--ink-shadow);
     }
 
     .card p {
       margin: 0;
-      font-size: 11.6px;
-      line-height: 1.54;
+      font-size: 11.8px;
+      line-height: 1.55;
       letter-spacing: -0.012em;
-      color: var(--body);
+      color: var(--txt-2);
       word-break: keep-all;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
     }
 
     .cta {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: 29px;
-      margin-top: 8px;
+      gap: 5px;
+      height: 30px;
+      margin-top: 9px;
       padding: 0 14px;
-      border: 0;
+      border: 1px solid var(--pill-stroke);
       border-radius: 999px;
-      background: linear-gradient(135deg, var(--blue-2), var(--blue));
-      color: #fff;
+      background: var(--pill-fill);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: var(--txt);
       font-family: inherit;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: -0.01em;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       touch-action: manipulation;
+      transition: background 0.2s ease;
     }
 
     .cta:active {
       transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.24);
     }
 
-    .tagline {
-      margin-top: 11px;
-      padding-top: 9px;
-      border-top: 1px solid var(--hairline);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.11em;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .cta span {
+      font-size: 13px;
+      opacity: 0.8;
     }
 
     /* 층별 안내는 건물 단면처럼 4F가 맨 위, 1F가 맨 아래로 한 줄씩 쌓는다 */
@@ -372,16 +383,16 @@
       position: relative;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 5px;
-      margin-top: 9px;
-      padding-left: 10px;
+      gap: 4px;
+      margin-top: 10px;
+      padding-left: 11px;
       /* 층을 잇는 세로 연결선 (첫 줄·마지막 줄 동그라미 중심까지만) */
       background-image: linear-gradient(
         to bottom,
-        transparent 9px,
-        rgba(37, 99, 235, 0.22) 9px,
-        rgba(37, 99, 235, 0.22) calc(100% - 9px),
-        transparent calc(100% - 9px)
+        transparent 10px,
+        rgba(255, 255, 255, 0.22) 10px,
+        rgba(255, 255, 255, 0.22) calc(100% - 10px),
+        transparent calc(100% - 10px)
       );
       background-repeat: no-repeat;
       background-size: 1px 100%;
@@ -392,12 +403,12 @@
       position: relative;
       display: flex;
       align-items: baseline;
-      gap: 5px;
+      gap: 6px;
       min-width: 0;
-      padding: 3px 8px;
-      border-radius: 9px;
-      background: rgba(37, 99, 235, 0.05);
-      border: 1px solid rgba(37, 99, 235, 0.09);
+      padding: 4px 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       white-space: nowrap;
       overflow: hidden;
     }
@@ -406,39 +417,38 @@
     .floor::before {
       content: "";
       position: absolute;
-      left: -10px;
+      left: -11px;
       top: 50%;
       width: 6px;
       height: 6px;
       margin-top: -3px;
       border-radius: 50%;
-      background: #fff;
-      border: 1px solid rgba(37, 99, 235, 0.45);
+      background: rgba(255, 255, 255, 0.45);
     }
 
     .floor.here {
-      background: rgba(37, 99, 235, 0.12);
-      border-color: rgba(37, 99, 235, 0.22);
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.34);
     }
 
     .floor.here::before {
-      background: var(--blue);
-      border-color: var(--blue);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
     }
 
     .floor b {
       flex: none;
       font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: var(--blue);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--txt);
     }
 
     .floor .nm {
       font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #1E293B;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.86);
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -446,8 +456,8 @@
     .floor .kr {
       margin-left: auto;
       font-size: 9.5px;
-      font-weight: 500;
-      color: var(--muted);
+      font-weight: 400;
+      color: var(--txt-3);
     }
 
     .floor.wide {
@@ -457,24 +467,28 @@
     #docentNav {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px 6px;
+      gap: 10px;
+      padding: 8px 16px 11px;
       border-top: 1px solid var(--hairline);
     }
 
     .navbtn {
       flex: none;
-      height: 22px;
-      padding: 0 9px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--body);
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--txt);
       font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      display: grid;
+      place-items: center;
       touch-action: manipulation;
+      transition: background 0.2s ease, opacity 0.2s ease;
     }
 
     .navbtn:disabled {
@@ -482,52 +496,57 @@
     }
 
     .navbtn:not(:disabled):active {
-      background: rgba(37, 99, 235, 0.08);
+      background: rgba(255, 255, 255, 0.26);
     }
 
     #dots {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       margin: 0 auto;
     }
 
     .dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       padding: 0;
       border: 0;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.18);
+      background: rgba(255, 255, 255, 0.3);
       transition: width 0.22s ease, background 0.22s ease;
       touch-action: manipulation;
     }
 
     .dot.active {
-      width: 18px;
-      background: var(--blue);
+      width: 16px;
+      background: rgba(255, 255, 255, 0.92);
     }
 
     @media (max-height: 700px) {
       .card {
-        padding: 10px 16px 6px;
+        padding: 11px 18px 7px;
       }
 
       .card h2 {
-        font-size: 14px;
+        font-size: 14.5px;
         margin-bottom: 5px;
       }
 
       .card p {
-        font-size: 11.8px;
-        line-height: 1.55;
+        font-size: 11.6px;
+        line-height: 1.52;
       }
 
       .cta {
-        height: 30px;
+        height: 29px;
         margin-top: 8px;
       }
+
+      #docentNav {
+        padding: 6px 16px 9px;
+      }
     }
+
   </style>
 </head>
 
@@ -541,8 +560,8 @@
   <header id="topbar">
     <div id="brand" class="glass">
       <span class="pulse"></span>
-      <span class="b1">OPEN IDEA</span>
-      <span class="b2">· 03F IDEA WORKS</span>
+      <span class="b1">03F</span>
+      <span class="b2">· IDEA WORKS</span>
     </div>
 
     <div id="topActions">
@@ -558,7 +577,7 @@
   <section id="docent" class="glass" aria-label="전시 도슨트 카드">
     <div id="docentHandle" role="button" tabindex="0" aria-label="도슨트 카드 접기·펼치기">
       <span class="grab"></span>
-      <span class="hl">EXHIBITION DOCENT</span>
+      <span class="hl">03F AR 도슨트</span>
       <span id="handleHint">좌우로 넘겨보세요</span>
       <span class="chev">▾</span>
     </div>
@@ -567,24 +586,19 @@
       <div id="docentTrack">
 
         <article class="card">
-          <div class="eyebrow">SPACE STORY · 01</div>
-          <h2>01. 닫힌 공학관을, 열린 공간으로</h2>
-          <p>옛 2공학관은 수업과 작업에는 충분했지만 서로의 생각을 나누기엔 닫혀 있었어요. 그래서 벽 대신 중앙 VOID를 열어 층과 층, 사람과 사람이 서로를 보게 다시 설계했답니다.</p>
-          <button id="ctaDocent" class="cta" type="button">공간 이야기 자세히 보기 <span aria-hidden="true">→</span></button>
-          <div class="tagline">FROM PEOPLE TO IDEAS, FROM IDEAS TO SPACE</div>
+          <h2>닫힌 공학관을, 열린 공간으로</h2>
+          <p>옛 2공학관의 벽을 걷어내고 가운데를 비웠어요. 층과 층, 사람과 사람이 서로 보이도록 다시 설계했어요.</p>
+          <button id="ctaDocent" class="cta" type="button">공간 이야기 자세히 보기 <span aria-hidden="true">›</span></button>
         </article>
 
         <article class="card">
-          <div class="eyebrow">SPACE STORY · 02</div>
-          <h2>02. 이곳은 3층, IDEA WORKS예요</h2>
-          <p>2층에서 그린 도면이 이곳에서 3D 프린터와 레이저 커터로 실제 형태가 돼요. 옆의 OPEN STUDIO에서 결과물을 촬영해 기록하고, 유리로 열린 OPEN REVIEW에서 서로의 작업을 나눠요.</p>
-          <div class="tagline">DESIGN · FABRICATION · FINISHING · OPEN STUDIO</div>
+          <h2>3층 · IDEA WORKS</h2>
+          <p>2층에서 그린 도면이 이곳에서 3D 프린터와 레이저 커터로 실제 형태가 돼요. 완성된 작업은 옆의 OPEN REVIEW에서 서로 나눠요.</p>
         </article>
 
         <article class="card">
-          <div class="eyebrow">FLOOR GUIDE · 4F → 1F</div>
-          <h2>03. 사람에서 아이디어로, 아이디어에서 공간으로</h2>
-          <p>1층의 대화가 2층에서 설계가 되고 3층에서 손에 잡히는 결과물이 되어, 4층에서 다시 누군가의 다음 아이디어가 돼요. 층마다 그 순서대로 공간을 쌓았답니다.</p>
+          <h2>4F → 1F</h2>
+          <p>1층의 대화가 2층에서 설계가 되고, 3층에서 손에 잡히는 결과물이 돼요.</p>
           <div class="floors">
             <div class="floor"><b>4F</b><span class="nm">IDEA SHARE</span><span class="kr">전시</span></div>
             <div class="floor"><b>3.5F</b><span class="nm">OPEN REVIEW</span><span class="kr">공개 발표</span></div>
@@ -598,13 +612,13 @@
     </div>
 
     <div id="docentNav">
-      <button id="prevCard" class="navbtn" type="button">이전</button>
+      <button id="prevCard" class="navbtn" type="button" aria-label="이전 카드">‹</button>
       <div id="dots">
         <button class="dot active" type="button" aria-label="1번 카드"></button>
         <button class="dot" type="button" aria-label="2번 카드"></button>
         <button class="dot" type="button" aria-label="3번 카드"></button>
       </div>
-      <button id="nextCard" class="navbtn" type="button">다음</button>
+      <button id="nextCard" class="navbtn" type="button" aria-label="다음 카드">›</button>
     </div>
   </section>
 
