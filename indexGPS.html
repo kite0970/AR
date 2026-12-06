@@ -938,7 +938,7 @@
       active.forEach((e) => { if (e.fail.model) modelMissing++; });
 
       if (objects.length === 0) {
-        chipShow.textContent = "오브젝트 없음";
+        chipShow.textContent = "위치 찾는 중";
         return;
       }
       if (modelMissing > 0 && active.size > 0) {
