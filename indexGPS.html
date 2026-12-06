@@ -720,7 +720,7 @@
 
     /* ── 3D 오브젝트 ──────────────────────────────────────────────── */
     const MODEL_FILE = "./floor_3%20model.glb";  // ← 새 .glb / .gltf 파일명
-    const MODEL_SIZE = 2.6;             // 가장 긴 변 길이(m) — 공원에서 화면에 맞게 축소
+    const MODEL_SIZE = 5.0;             // 가장 긴 변 길이(m)
 
     /* ── 10초 투명 알파 영상: 사파리용 / 크롬용 두 버전 ─────────────
        사파리 = HEVC with alpha (.mov) / 크롬 = VP9 with alpha (.webm)
@@ -1563,7 +1563,7 @@
           active.forEach((e) => {
             if (e.mixer) e.mixer.update(delta);
             if (e.laserMixer) e.laserMixer.update(delta);
-            if (e.spin) e.spin.rotation.y = angle;
+            if (e.spin) e.spin.rotation.y = Math.PI + angle;
             e.root.getWorldPosition(objWorld);
             e.panels.rotation.y = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
           });
