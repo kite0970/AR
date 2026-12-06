@@ -1563,7 +1563,7 @@
           active.forEach((e) => {
             if (e.mixer) e.mixer.update(delta);
             if (e.laserMixer) e.laserMixer.update(delta);
-            if (e.spin) e.spin.rotation.y = Math.PI + angle;
+            if (e.spin) e.spin.rotation.y = angle;
             e.root.getWorldPosition(objWorld);
             e.panels.rotation.y = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
           });
