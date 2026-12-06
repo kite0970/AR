@@ -152,6 +152,33 @@
       border-color: rgba(255, 255, 255, 0.40);
     }
 
+    /* 상단 원터치 '여기 띄우기' — 폰을 반대로 돌린 뒤 한 번만 누르면 되는 버튼 */
+    #placeHere {
+      flex: none;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border-color: rgba(255, 255, 255, 0.52);
+      background:
+        linear-gradient(152deg, rgba(255, 255, 255, 0.34) 0%,
+          rgba(255, 255, 255, 0.12) 62%),
+        rgba(255, 255, 255, 0.22);
+      color: var(--txt);
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-shadow: var(--ink-shadow);
+      touch-action: manipulation;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+
+    #placeHere:active {
+      transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.4);
+    }
+
     .iconbtn {
       flex: none;
       width: 38px;
@@ -652,6 +679,19 @@
       background: rgba(255, 255, 255, 0.92);
     }
 
+    /* 좁은 화면(iPhone 12 mini 등)에서 상단 알약이 넘치지 않게 */
+    @media (max-width: 420px) {
+      #brand { padding: 0 12px; }
+      #placeHere { padding: 0 11px; font-size: 11.2px; }
+      #gpsPill { padding: 0 11px; font-size: 11px; }
+      #topbar { gap: 6px; }
+      #topActions { gap: 6px; }
+    }
+
+    @media (max-width: 360px) {
+      #brand .b2 { display: none; }
+    }
+
     @media (max-height: 700px) {
       .card { padding: 14px 18px 13px; }
       .card h2 { font-size: 14.5px; line-height: 1.42; }
@@ -674,6 +714,7 @@
     </div>
 
     <div id="topActions">
+      <button id="placeHere" class="glass" type="button" aria-label="지금 보는 방향 12m 앞에 건물 띄우기">여기 띄우기</button>
       <button id="gpsPill" class="glass" type="button" aria-label="GPS 상태">GPS …</button>
       <button id="soundButton" class="iconbtn glass" type="button" aria-label="소리 켜기" hidden>🔇</button>
     </div>
@@ -690,7 +731,7 @@
     <div class="bar"><span id="barFill"></span></div>
 
     <div class="row">
-      <p class="hint">30m 안에서 건물이 나타나요. 뒤로 돌아 서서 아래 버튼을 누르면, 지금 보는 방향 12m 앞으로 건물이 옮겨져요.</p>
+      <p class="hint">30m 안에서 건물이 나타나요. 뒤로 돌아 서서 위쪽 <b>여기 띄우기</b>를 누르면 지금 보는 방향 12m 앞으로 건물이 옮겨져요. 영상까지 한 화면에 담으려면 8~12m 뒤에서 찍어 주세요.</p>
     </div>
 
     <div class="row">
@@ -751,6 +792,13 @@
     </div>
   </section>
 
+  <script>
+    // 화면에는 안 보이지만, 문제가 생겼을 때 원인을 바로 볼 수 있게 오류를 모아 둡니다
+    window.__arErrors = [];
+    addEventListener("error", (e) => window.__arErrors.push(String((e && (e.message || e.error)) || e)));
+    addEventListener("unhandledrejection", (e) => window.__arErrors.push(String(e && e.reason)));
+  </script>
+
   <script type="module">
 
     import * as THREE from "three";
@@ -767,9 +815,9 @@
     const OBJECT_LNG = 127.1511245;  // ← 공원 경도(lng)
 
     /* ── 높이: 땅에서 오브젝트 바닥까지 띄우는 높이(m) ──────────────
-       0 이면 땅에 붙습니다. 1.0~1.5 면 공중에 살짝 떠 있는 느낌이라
-       바닥에 파묻히지 않습니다. (자동으로 최저점을 다시 재서 보정합니다) */
-    const OBJECT_ELEVATION = 1.2;
+       1200mm = 1.2m. 땅(발밑)에서 건물 바닥까지 딱 1.2m 떠 있게 합니다.
+       (애니메이션으로 파츠가 내려가도 이 높이를 유지합니다) */
+    const OBJECT_ELEVATION = 1.2;      // 1200mm
 
     /* ── 3D 오브젝트 ──────────────────────────────────────────────── */
     const MODEL_FILE = "./floor_3%20model.glb";  // ← 새 .glb / .gltf 파일명
@@ -784,6 +832,12 @@
     const VIDEO_PICK_BY_BROWSER = true;  // false 면 FALLBACK 만 사용
     const VIDEO_SIZE = 3.0;              // 영상 가로 길이(m) — 교수님 수치 3.0
 
+    /* ── 영상 패널을 건물 오른쪽에 띄우는 값 ──────────────────────
+       PANEL_GAP_M      건물 오른쪽 끝과 영상 사이 틈(m)
+       PANEL_FORWARD_M  영상은 건물보다 살짝 앞으로 (건물이 ±20° 돌아도 가리지 않게) */
+    const PANEL_GAP_M = 0.18;
+    const PANEL_FORWARD_M = 0.6;
+
     /* ── 이미지(선택): "" 이면 표시하지 않음 ─────────────────────── */
     const IMAGE_FILE = "";               // ← 이미지 패널을 쓰려면 "./poster.png" 처럼
     const IMAGE_SIZE = 3.0;              // 이미지 가로 길이(m) — 교수님 수치 3.0
@@ -791,7 +845,7 @@
     /* ── 반경·GPS (교수님 수치) ──────────────────────────────────── */
     const LOAD_RADIUS   = 30;   // 30m 안으로 들어오면 불러오기
     const UNLOAD_RADIUS = 50;   // 50m 밖으로 나가면 내리기 (깜빡임 방지)
-    const VIDEO_RADIUS  = 15;   // 15m 안에서만 영상 불러와 재생 (데이터 절약)
+    const VIDEO_RADIUS  = 30;   // 건물이 보이는 거리(30m)까지는 영상도 같이 재생
     const GPS_MIN_ACCURACY = 50; // 오차가 이 값보다 큰 GPS 값은 무시 (야외 끊김 방지)
     const GPS_MIN_DISTANCE = 2;  // 2m(세 발자국) 움직이면 위치·크기 다시 계산
 
@@ -845,7 +899,7 @@
       imageFile: IMAGE_FILE,
       imageSize: IMAGE_SIZE,
       panelWidth: VIDEO_SIZE,
-      panelGap: 0.2,        // 영상·이미지 사이 간격(m)
+      panelGap: PANEL_GAP_M,   // 영상·이미지 사이 간격(m)
       panelMaxHeight: 4.0,  // 세로 영상이 너무 커지지 않게 (m)
       eyeHeight: EYE_HEIGHT,
       loadRadius: LOAD_RADIUS,
@@ -882,6 +936,7 @@
 
     // 자동 회전 경과 시간 (초)
     let autoRotateTime = 0;
+    let lastVideoCheckAt = 0;
 
     const gltfLoader = new GLTFLoader();
     const textureLoader = new THREE.TextureLoader();
@@ -1152,12 +1207,14 @@
           video.src = sources[videoState.sourceIndex];
           video.load();
           if (videoState.timer) clearTimeout(videoState.timer);
-          videoState.timer = setTimeout(() => tryNextSource("시간 초과"), 8000);
+          videoState.timer = setTimeout(() => tryNextSource("시간 초과"), 20000);
           return;
         }
         entry.fail.video = true;
         clearVideo();
-        showToast("영상 파일을 찾지 못했어요: " + sources[0]);
+        // 잠시 뒤 자동으로 다시 시도 (한 번 실패로 영상이 영영 안 나오지 않게)
+        entry.videoRetryAt = performance.now() + 8000;
+        showToast("영상을 불러오는 중이에요 — 잠시 뒤 다시 시도할게요");
       };
 
       video.addEventListener("loadedmetadata", () => {
@@ -1204,7 +1261,18 @@
 
         const played = video.play();
         if (played && played.catch) {
-          played.catch((error) => console.log("영상 재생 오류:", error));
+          played.catch((error) => {
+            console.log("영상 재생 오류:", error);
+            // iOS가 자동재생을 막은 경우: 다음 화면 탭에서 바로 재생
+            const retry = () => {
+              video.play().catch(() => {});
+              document.removeEventListener("touchstart", retry);
+              document.removeEventListener("click", retry);
+            };
+            document.addEventListener("touchstart", retry, { once: true, passive: true });
+            document.addEventListener("click", retry, { once: true });
+            showToast("영상을 재생하려면 화면을 한 번 눌러 주세요");
+          });
         }
       });
 
@@ -1212,7 +1280,7 @@
 
       video.src = sources[0];
       video.load();
-      videoState.timer = setTimeout(() => tryNextSource("시간 초과"), 8000);
+      videoState.timer = setTimeout(() => tryNextSource("시간 초과"), 20000);
     }
 
     soundButton.addEventListener("click", async () => {
@@ -1223,8 +1291,16 @@
       try { await videoState.video.play(); } catch (e) { console.log("영상 재생 오류:", e); }
     });
 
-    // 15m 안의 가장 가까운 오브젝트 1개만 영상 재생
+    // 30m 안의 가장 가까운 오브젝트 1개만 영상 재생
     function updateVideoTarget() {
+      const now = performance.now();
+      active.forEach((e) => {
+        if (e.fail.video && e.videoRetryAt && now > e.videoRetryAt) {
+          e.fail.video = false;
+          e.videoRetryAt = 0;
+        }
+      });
+
       let best = null;
       active.forEach((e) => {
         if (e.o.d <= cfg.videoRadius && !e.fail.video && (!best || e.o.d < best.o.d)) best = e;
@@ -1244,18 +1320,48 @@
 
     /* ── 오브젝트 배치 ─────────────────────────────────────────── */
 
-    // 영상·이미지를 오브젝트 옆에 세로로 쌓기
-    function layoutPanels(e) {
+    // 영상·이미지를 건물 오른쪽에 세로로 쌓기
+    // dist: 지금 카메라에서 건물 중심까지의 수평 거리(m)
+    //  - 건물이 ±20° 돌아도 영상이 가리지 않게 '회전 반경(radius)' 밖에 둡니다
+    //  - 화면 오른쪽 끝을 넘어가면 영상을 줄이고, 그래도 넘치면 안쪽으로 당겨
+    //    어느 거리에서나 영상이 화면 안에 보이게 합니다
+    function layoutPanels(e, dist) {
       const base = (e.hasModel && e.fit) ? e.fit.position.y : e.o.elevation;
-      const halfMax = Math.max(e.videoW || 0, e.imgW || 0) / 2;
-      const x = e.hasModel ? (e.modelHalfW + cfg.panelGap + halfMax) : 0;
+      // 모델이 아직 안 떴을 때는 5m 건물 기준으로 미리 잡아 둔다
+      const radius = e.modelRadiusXZ || Math.max(e.modelHalfW || 0, cfg.modelSize / 2);
+      const inner = radius + cfg.panelGap;
+
+      // 지금 거리에서 화면 오른쪽으로 보이는 한계(m)
+      let limit = Infinity;
+      if (app && app.camera && Number.isFinite(dist)) {
+        const halfY = THREE.MathUtils.degToRad(app.camera.fov / 2);
+        const halfX = Math.atan(Math.tan(halfY) * app.camera.aspect);
+        const depth = Math.max(1, dist - PANEL_FORWARD_M);
+        limit = Math.tan(halfX * 0.9) * depth;
+      }
+
+      let y = base;
+
+      const place = (plane, w, h) => {
+        let s = 1;
+        if (Number.isFinite(limit) && w > 0 && inner + w > limit) {
+          s = Math.max(0.45, (limit - inner) / w);   // 넘치면 영상부터 줄이기
+        }
+        const sw = w * s, sh = h * s;
+        plane.scale.set(s, s, 1);
+        plane.position.y = y + sh / 2;
+        let x = inner + sw / 2;
+        if (Number.isFinite(limit)) x = Math.min(x, Math.max(0.3, limit - sw / 2));
+        plane.position.set(x, plane.position.y, PANEL_FORWARD_M);
+        y += sh;
+      };
 
       if (e.imagePlane) {
-        e.imagePlane.position.set(x, base + e.imgH / 2, 0);
+        place(e.imagePlane, e.imgW, e.imgH);
+        y += cfg.panelGap;
       }
       if (e.videoPlane) {
-        const above = e.imagePlane ? e.imgH + cfg.panelGap : 0;
-        e.videoPlane.position.set(x, base + above + e.videoH / 2, 0);
+        place(e.videoPlane, e.videoW, e.videoH);
       }
     }
 
@@ -1279,7 +1385,8 @@
       const floor = entry.o.elevation;
       if (box.min.y < floor - 0.01) {
         const fix = floor - box.min.y;
-        entry.fit.position.y += fix;
+        // 1.2m 위에 띄우는 높이를 지키기 위해 보정폭은 0.35m까지만
+        entry.fit.position.y = Math.min(entry.fit.position.y + fix, floor + 0.35);
         console.log("[AR] 바닥 박힘 방지: +" + fix.toFixed(3) + "m 올림");
         layoutPanels(entry);
       }
@@ -1342,9 +1449,10 @@
 
       const entry = {
         o, root, content, panels,
-        fit: null, spin: null, model: null, modelHalfW: 0,
+        fit: null, spin: null, model: null, modelHalfW: 0, modelRadiusXZ: 0,
         imagePlane: null, imgW: 0, imgH: 0,
         videoPlane: null, videoW: 0, videoH: 0,
+        videoRetryAt: 0,
         mixer: null, laserMixer: null, laserStatic: null, laserPivot: null,
         hasModel: false,
         disposed: false,
@@ -1442,6 +1550,8 @@
           entry.spin = spin;
           entry.model = model;
           entry.modelHalfW = (size.x * (o.size / maxDimension)) / 2;
+          // ±20° 돌아도 영상이 가리지 않도록 가로·세로를 합친 회전 반경
+          entry.modelRadiusXZ = Math.hypot(size.x, size.z) * (o.size / maxDimension) / 2;
 
           /* glTF 안에 애니메이션이 있으면 계속 반복 재생 */
           if (gltf.animations && gltf.animations.length > 0) {
@@ -1648,9 +1758,19 @@
             if (e.laserMixer) e.laserMixer.update(delta);
             if (e.spin) e.spin.rotation.y = (e.o.yaw || 0) + angle;
             e.root.getWorldPosition(objWorld);
-            e.panels.rotation.y = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
+            const dx = camWorld.x - objWorld.x, dz = camWorld.z - objWorld.z;
+            e.panels.rotation.y = Math.atan2(dx, dz);
+            // 거리에 맞춰 영상이 화면 안 건물 오른쪽에 항상 보이게 재배치
+            layoutPanels(e, Math.hypot(dx, dz));
           });
           if (nearestObject) updateCompass();
+
+          // 영상이 실패했어도 2.5초마다 다시 시도
+          const now = performance.now();
+          if (now - lastVideoCheckAt > 2500) {
+            lastVideoCheckAt = now;
+            updateVideoTarget();
+          }
         };
 
         locar = await app.start();
@@ -1753,6 +1873,10 @@
     }
 
     placeAheadButton.addEventListener("click", placeAhead);
+
+    // 상단 원터치 '여기 띄우기' — GPS 패널을 열지 않아도 바로 배치
+    const placeHereButton = document.getElementById("placeHere");
+    placeHereButton.addEventListener("click", placeAhead);
 
     /* ── 상단 GPS 알약: 누르면 상세 패널 접기·펼치기 ──────────── */
     let gpsOpen = false;
