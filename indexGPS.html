@@ -1274,6 +1274,13 @@
             showToast("영상을 재생하려면 화면을 한 번 눌러 주세요");
           });
         }
+
+        // 무음 자동재생이 막혔을 때를 대비해 1.2초 뒤 한 번 더 조용히 시도
+        setTimeout(() => {
+          if (!video.paused || videoState.video !== video) return;
+          video.muted = true;
+          video.play().catch(() => {});
+        }, 1200);
       });
 
       video.addEventListener("error", () => tryNextSource("로드 오류"));
@@ -1345,7 +1352,7 @@
       const place = (plane, w, h) => {
         let s = 1;
         if (Number.isFinite(limit) && w > 0 && inner + w > limit) {
-          s = Math.max(0.45, (limit - inner) / w);   // 넘치면 영상부터 줄이기
+          s = Math.max(0.32, (limit - inner) / w);   // 넘치면 영상부터 줄이기
         }
         const sw = w * s, sh = h * s;
         plane.scale.set(s, s, 1);
