@@ -160,6 +160,13 @@
 
     .iconbtn:active { transform: scale(0.93); }
 
+    .iconbtn.on {
+      color: #fff;
+      background: linear-gradient(180deg, var(--blue-2), var(--blue));
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
+    }
+
     /* ---------- GPS 상세 패널 ---------- */
     #gpsPanel {
       position: fixed;
@@ -1598,6 +1605,8 @@
         startButton.style.display = "block";
       }
     }
+
+    renderStatus();
 
     startAR();
 
