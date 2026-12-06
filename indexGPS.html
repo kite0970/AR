@@ -48,6 +48,8 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      line-height: 1.72;
+      letter-spacing: -0.01em;
     }
 
     [hidden] { display: none !important; }
@@ -268,15 +270,17 @@
       margin: 0;
       font-size: 10.5px;
       font-weight: 400;
-      line-height: 1.45;
+      line-height: 1.62;
       letter-spacing: -0.01em;
       color: var(--txt-3);
       word-break: keep-all;
     }
 
+    #gpsPanel .row + .row { margin-top: 9px; }
+
     #reset {
       flex: none;
-      height: 30px;
+      height: 32px;
       padding: 0 14px;
       border: 1px solid var(--pill-stroke);
       border-radius: 999px;
@@ -286,11 +290,39 @@
       font-size: 11.5px;
       font-weight: 500;
       letter-spacing: -0.01em;
+      white-space: nowrap;
       touch-action: manipulation;
       transition: background 0.2s ease;
     }
 
     #reset:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.24); }
+
+    /* 지금 보는 방향 12m 앞으로 건물을 옮기는 버튼 */
+    #placeAhead {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: var(--txt);
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      touch-action: manipulation;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+
+    #placeAhead:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.34);
+    }
 
     /* 카메라·권한 실패 시 다시 시작 */
     #startButton {
@@ -433,25 +465,25 @@
     .card {
       flex: 0 0 100%;
       min-width: 0;
-      padding: 13px 18px 12px;
+      padding: 18px 20px 16px;
     }
 
     .card h2 {
-      margin: 0 0 6px;
+      margin: 0;
       font-size: 15px;
       font-weight: 600;
-      line-height: 1.35;
-      letter-spacing: -0.022em;
+      line-height: 1.45;
+      letter-spacing: -0.018em;
       color: var(--txt);
       word-break: keep-all;
       text-shadow: var(--ink-shadow);
     }
 
     .card p {
-      margin: 0;
+      margin: 10px 0 0;
       font-size: 11.8px;
-      line-height: 1.55;
-      letter-spacing: -0.012em;
+      line-height: 1.72;
+      letter-spacing: -0.01em;
       color: var(--txt-2);
       word-break: keep-all;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), 0 2px 10px rgba(0, 0, 0, 0.26);
@@ -462,7 +494,7 @@
       align-items: center;
       gap: 5px;
       height: 30px;
-      margin-top: 9px;
+      margin-top: 14px;
       padding: 0 14px;
       border: 1px solid var(--pill-stroke);
       border-radius: 999px;
@@ -488,8 +520,8 @@
       position: relative;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 4px;
-      margin-top: 10px;
+      gap: 6px;
+      margin-top: 12px;
       padding-left: 11px;
       /* 층을 잇는 세로 연결선 (첫 줄·마지막 줄 동그라미 중심까지만) */
       background-image: linear-gradient(
@@ -510,7 +542,7 @@
       align-items: baseline;
       gap: 6px;
       min-width: 0;
-      padding: 4px 9px;
+      padding: 7px 12px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.13);
@@ -621,10 +653,11 @@
     }
 
     @media (max-height: 700px) {
-      .card { padding: 11px 18px 10px; }
-      .card h2 { font-size: 14.5px; margin-bottom: 5px; }
-      .card p { font-size: 11.6px; line-height: 1.52; }
-      .cta { height: 29px; margin-top: 8px; }
+      .card { padding: 14px 18px 13px; }
+      .card h2 { font-size: 14.5px; line-height: 1.42; }
+      .card p { font-size: 11.6px; line-height: 1.66; margin-top: 8px; }
+      .cta { height: 29px; margin-top: 12px; }
+      .floor { padding: 6px 10px; }
       #docentNav { padding: 6px 16px 9px; }
     }
 
@@ -657,7 +690,11 @@
     <div class="bar"><span id="barFill"></span></div>
 
     <div class="row">
-      <p class="hint">30m 안에서 건물이 나타나요. 아래 카드는 접었다 펼 수 있어요.</p>
+      <p class="hint">30m 안에서 건물이 나타나요. 뒤로 돌아 서서 아래 버튼을 누르면, 지금 보는 방향 12m 앞으로 건물이 옮겨져요.</p>
+    </div>
+
+    <div class="row">
+      <button id="placeAhead" type="button">이 방향 앞에 놓기</button>
       <button id="reset" type="button">↻ 재배치</button>
     </div>
   </section>
@@ -678,19 +715,19 @@
       <div id="docentTrack">
 
         <article class="card">
-          <h2>닫힌 공학관을, 열린 공간으로</h2>
-          <p>옛 2공학관의 벽을 걷어내고 가운데를 비웠어요. 층과 층, 사람과 사람이 서로 보이도록 다시 설계했어요.</p>
-          <button id="ctaDocent" class="cta" type="button">공간 이야기 자세히 보기 <span aria-hidden="true">›</span></button>
+          <h2>새로운 2공학관, OPEN IDEA</h2>
+          <p>배움과 작업이 따로 머물던 옛 2공학관을 허물고 새롭게 연 OPEN IDEA입니다. 막혀 있던 벽 대신 중앙 보이드(VOID)를 비워, 층과 층, 사람과 사람의 시선이 자연스럽게 이어지도록 설계했습니다.</p>
+          <button id="ctaDocent" class="cta" type="button">3층 전시 이어서 보기 <span aria-hidden="true">›</span></button>
         </article>
 
         <article class="card">
-          <h2>3층 · IDEA WORKS</h2>
-          <p>2층에서 그린 도면이 이곳에서 3D 프린터와 레이저 커터로 실제 형태가 돼요. 완성된 작업은 옆의 OPEN REVIEW에서 서로 나눠요.</p>
+          <h2>지금 보시는 곳은 3층, IDEA WORKS입니다</h2>
+          <p>2층 스튜디오에서 구상한 아이디어가 이곳 3D 프린터와 레이저 커터를 거쳐 실제 형태로 태어납니다. 완성된 작업은 바로 옆 오픈 스튜디오와 3.5층 OPEN REVIEW로 이어집니다.</p>
         </article>
 
         <article class="card">
-          <h2>4F → 1F</h2>
-          <p>1층의 대화가 2층에서 설계가 되고, 3층에서 손에 잡히는 결과물이 돼요.</p>
+          <h2>층을 따라 흐르는 작업의 여정</h2>
+          <p>1층의 대화에서 시작된 생각이 2층의 설계와 3층의 제작을 거쳐 4층의 전시로 완성됩니다.</p>
           <div class="floors">
             <div class="floor"><b>4F</b><span class="nm">IDEA SHARE</span><span class="kr">전시</span></div>
             <div class="floor"><b>3.5F</b><span class="nm">OPEN REVIEW</span><span class="kr">공개 발표</span></div>
@@ -757,6 +794,11 @@
     const VIDEO_RADIUS  = 15;   // 15m 안에서만 영상 불러와 재생 (데이터 절약)
     const GPS_MIN_ACCURACY = 50; // 오차가 이 값보다 큰 GPS 값은 무시 (야외 끊김 방지)
     const GPS_MIN_DISTANCE = 2;  // 2m(세 발자국) 움직이면 위치·크기 다시 계산
+
+    /* ── '이 방향 앞에 놓기' ───────────────────────────────────────
+       지금 카메라가 바라보는 방향 12m 앞으로 건물을 옮기고,
+       그 자리에서 건물 정면이 나를 보도록 돌려 놓습니다. */
+    const PLACE_AHEAD_M = 12;
 
     /* ── 사람 눈높이(m) ─────────────────────────────────────────── */
     const EYE_HEIGHT = 1.4;
@@ -882,6 +924,32 @@
       return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
     }
 
+    // 내 위치에서 방위각(bearing) 방향으로 distM 만큼 떨어진 위도·경도
+    function offsetLatLng(lat, lng, bearing, distM) {
+      const R = 6371000, rad = Math.PI / 180;
+      const brng = bearing * rad;
+      const lat1 = lat * rad, lng1 = lng * rad;
+      const lat2 = Math.asin(
+        Math.sin(lat1) * Math.cos(distM / R) +
+        Math.cos(lat1) * Math.sin(distM / R) * Math.cos(brng)
+      );
+      const lng2 = lng1 + Math.atan2(
+        Math.sin(brng) * Math.sin(distM / R) * Math.cos(lat1),
+        Math.cos(distM / R) - Math.sin(lat1) * Math.sin(lat2)
+      );
+      return {
+        lat: lat2 / rad,
+        lng: ((lng2 / rad + 540) % 360) - 180
+      };
+    }
+
+    // 카메라가 지금 바라보는 방위각 (0°=북, 90°=동)
+    function cameraHeadingDeg() {
+      if (!app) return null;
+      app.camera.getWorldDirection(camDir);
+      return (Math.atan2(camDir.x, -camDir.z) * 180 / Math.PI + 360) % 360;
+    }
+
     function showToast(message, isError = false) {
       toastEl.textContent = message;
       toastEl.className = "show" + (isError ? " error" : "");
@@ -979,8 +1047,7 @@
       lastCompassAt = now;
 
       const bearing = bearingDeg(user.lat, user.lng, nearestObject.lat, nearestObject.lng);
-      app.camera.getWorldDirection(camDir);
-      const heading = (Math.atan2(camDir.x, -camDir.z) * 180 / Math.PI + 360) % 360;
+      const heading = cameraHeadingDeg() ?? 0;
       const rel = (bearing - heading + 540) % 360 - 180;   // -180 ~ 180
 
       if (lastDirRel === null || Math.abs(rel - lastDirRel) > 0.7) {
@@ -1579,7 +1646,7 @@
           active.forEach((e) => {
             if (e.mixer) e.mixer.update(delta);
             if (e.laserMixer) e.laserMixer.update(delta);
-            if (e.spin) e.spin.rotation.y = angle;
+            if (e.spin) e.spin.rotation.y = (e.o.yaw || 0) + angle;
             e.root.getWorldPosition(objWorld);
             e.panels.rotation.y = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
           });
@@ -1631,6 +1698,55 @@
 
     // 재배치 (위치·방향을 다시 잡음)
     document.getElementById("reset").addEventListener("click", () => location.reload());
+
+    /* ── '이 방향 앞에 놓기' ─────────────────────────────────────
+       등 뒤(학교 쪽)로 돌아 서서 누르면, 지금 카메라가 보는 방향
+       12m 앞으로 건물을 옮기고 그 자리에서 정면이 나를 보게 돌립니다. */
+    const placeAheadButton = document.getElementById("placeAhead");
+
+    function placeAhead() {
+      if (!app || !locar) {
+        showToast("카메라가 아직 준비되지 않았어요. 잠시 뒤 다시 눌러 주세요.", true);
+        return;
+      }
+      if (!user) {
+        showToast("GPS 위치를 아직 못 잡았어요. 잠시만 기다렸다가 다시 눌러 주세요.", true);
+        return;
+      }
+
+      const heading = cameraHeadingDeg();
+      const o = objects[0];
+      if (heading === null || !o) {
+        showToast("방향을 읽지 못했어요. 잠시 뒤 다시 눌러 주세요.", true);
+        return;
+      }
+
+      // 지금 서 있는 자리에서 바라보는 방향 12m 앞 좌표
+      const dest = offsetLatLng(user.lat, user.lng, heading, PLACE_AHEAD_M);
+      o.lat = dest.lat;
+      o.lng = dest.lng;
+
+      // 그 자리에서 모델 정면(+Z)이 나를 향하도록 (LocAR 월드: +X 동, -Z 북)
+      o.yaw = -heading * Math.PI / 180;
+      o.d = distanceM(user.lat, user.lng, o.lat, o.lng);
+
+      autoRotateTime = 0;   // 정면부터 다시 살짝 흔들리게
+
+      const entry = active.get(o.id);
+      if (entry) {
+        // 이미 떠 있는 건은 다시 만들지 않고 LocAR 좌표만 옮깁니다
+        locar.add(entry.root, o.lng, o.lat, 0);
+        if (entry.spin) entry.spin.rotation.y = o.yaw;
+      }
+
+      refresh();        // 거리·영상·상태 다시 계산 (필요하면 이 자리에서 새로 올림)
+      renderStatus();
+      setGpsOpen(false);   // 바로 촬영할 수 있게 패널은 접어 둡니다
+
+      showToast("현재 바라보는 방향 " + PLACE_AHEAD_M + "m 앞에 배치했어요");
+    }
+
+    placeAheadButton.addEventListener("click", placeAhead);
 
     /* ── 상단 GPS 알약: 누르면 상세 패널 접기·펼치기 ──────────── */
     let gpsOpen = false;
