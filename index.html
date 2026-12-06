@@ -311,11 +311,12 @@
     #docentViewport {
       overflow: hidden;
       touch-action: pan-y;
+      transition: height 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
 
     #docentTrack {
       display: flex;
-      align-items: stretch;
+      align-items: flex-start;
       transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
 
@@ -2172,6 +2173,10 @@
 
       docentTrack.style.transform = `translateX(${-cardIndex * 100}%)`;
 
+      // 카드마다 내용 높이에 맞춰 카드 상자를 부드럽게 맞춤 (빈 공간 없이)
+      const activeCard = docentTrack.children[cardIndex];
+      if (activeCard) docentViewport.style.height = activeCard.offsetHeight + "px";
+
       dotButtons.forEach((dot, i) => {
         dot.classList.toggle("active", i === cardIndex);
       });
@@ -2306,6 +2311,10 @@
     });
 
     renderCard();
+
+    // 화면 회전·크기 변경, 웹폰트 로딩 뒤 카드 높이 다시 맞춤
+    window.addEventListener("resize", renderCard);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderCard);
 
   </script>
 
