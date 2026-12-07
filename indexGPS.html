@@ -492,37 +492,79 @@
     .card {
       flex: 0 0 100%;
       min-width: 0;
-      padding: 18px 20px 16px;
+      padding: 24px 24px 22px;
+    }
+
+    /* 카드 맨 위 작은 라벨 — 한 줄로 톡 치고 들어가게 */
+    .card .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      text-transform: uppercase;
+      color: rgba(184, 242, 255, 0.94);
+      text-shadow: 0 0 14px rgba(120, 225, 255, 0.5);
     }
 
     .card h2 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.45;
-      letter-spacing: -0.018em;
+      margin: 12px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: -0.022em;
       color: var(--txt);
       word-break: keep-all;
       text-shadow: var(--ink-shadow);
     }
 
     .card p {
-      margin: 10px 0 0;
-      font-size: 11.8px;
-      line-height: 1.72;
-      letter-spacing: -0.01em;
+      margin: 13px 0 0;
+      font-size: 12.4px;
+      font-weight: 400;
+      line-height: 1.88;
+      letter-spacing: -0.005em;
       color: var(--txt-2);
       word-break: keep-all;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), 0 2px 10px rgba(0, 0, 0, 0.26);
     }
 
-    .cta {
+    /* 긴 문단 대신 한 줄 태그로 끊어 주는 칩 */
+    .card .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 15px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .card .tag {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      height: 30px;
-      margin-top: 14px;
-      padding: 0 14px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(150, 230, 255, 0.26);
+      background: rgba(120, 220, 255, 0.11);
+      color: rgba(226, 249, 255, 0.95);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      margin-top: 18px;
+      padding: 0 16px;
       border: 1px solid var(--pill-stroke);
       border-radius: 999px;
       background: var(--pill-fill);
@@ -542,14 +584,78 @@
 
     .cta span { font-size: 13px; opacity: 0.8; }
 
+    /* ---------- ✨ 2공학관 변신 버튼 (카드 위에 떠 있는 주 버튼) ---------- */
+    #transformBtn {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(22px + env(safe-area-inset-bottom) + var(--docent-h, 300px));
+      z-index: 2001;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(160, 240, 255, 0.52);
+      background:
+        linear-gradient(150deg, rgba(140, 235, 255, 0.40) 0%,
+          rgba(90, 180, 255, 0.14) 62%),
+        rgba(12, 26, 38, 0.58);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 10px 26px rgba(70, 200, 255, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0, 40, 60, 0.5);
+      touch-action: manipulation;
+      transition: transform 0.18s ease,
+        bottom 0.32s cubic-bezier(0.22, 0.61, 0.36, 1),
+        background 0.2s ease;
+      animation: tbGlow 3.4s ease-in-out infinite;
+    }
+
+    #transformBtn .tb-ico { font-size: 14px; line-height: 1; }
+
+    #transformBtn:active {
+      transform: translateX(-50%) scale(0.96);
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    #transformBtn.firing {
+      animation: tbPulse 0.8s ease-in-out infinite;
+      border-color: rgba(200, 250, 255, 0.9);
+    }
+
+    @keyframes tbGlow {
+      0%, 100% {
+        box-shadow: 0 10px 24px rgba(70, 200, 255, 0.18),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+      50% {
+        box-shadow: 0 12px 34px rgba(90, 220, 255, 0.44),
+          inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      }
+    }
+
+    @keyframes tbPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.05); }
+    }
+
     /* 층별 안내는 건물 단면처럼 4F가 맨 위, 1F가 맨 아래로 한 줄씩 쌓는다 */
     .floors {
       position: relative;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 6px;
-      margin-top: 12px;
-      padding-left: 11px;
+      gap: 8px;
+      margin-top: 16px;
+      padding-left: 12px;
       /* 층을 잇는 세로 연결선 (첫 줄·마지막 줄 동그라미 중심까지만) */
       background-image: linear-gradient(
         to bottom,
@@ -567,10 +673,10 @@
       position: relative;
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 8px 13px;
+      border-radius: 11px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.13);
       white-space: nowrap;
@@ -601,7 +707,7 @@
 
     .floor b {
       flex: none;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.05em;
       color: var(--txt);
@@ -610,7 +716,7 @@
     .floor .nm {
       flex: 1 1 auto;
       min-width: 0;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 500;
       letter-spacing: 0.01em;
       color: rgba(255, 255, 255, 0.86);
@@ -621,7 +727,7 @@
     .floor .kr {
       flex: none;
       margin-left: auto;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 400;
       color: var(--txt-3);
     }
@@ -693,11 +799,13 @@
     }
 
     @media (max-height: 700px) {
-      .card { padding: 14px 18px 13px; }
-      .card h2 { font-size: 14.5px; line-height: 1.42; }
-      .card p { font-size: 11.6px; line-height: 1.66; margin-top: 8px; }
-      .cta { height: 29px; margin-top: 12px; }
-      .floor { padding: 6px 10px; }
+      .card { padding: 20px 20px 18px; }
+      .card h2 { font-size: 15px; line-height: 1.48; margin-top: 10px; }
+      .card p { font-size: 12px; line-height: 1.8; margin-top: 11px; }
+      .card .tags { margin-top: 12px; }
+      .cta { height: 32px; margin-top: 15px; }
+      .floor { padding: 7px 11px; }
+      .floors { margin-top: 13px; gap: 7px; }
       #docentNav { padding: 6px 16px 9px; }
     }
 
@@ -716,7 +824,7 @@
     <div id="topActions">
       <button id="placeHere" class="glass" type="button" aria-label="지금 보는 방향 12m 앞에 건물 띄우기">여기 띄우기</button>
       <button id="gpsPill" class="glass" type="button" aria-label="GPS 상태">GPS …</button>
-      <button id="soundButton" class="iconbtn glass" type="button" aria-label="소리 켜기" hidden>🔇</button>
+      <button id="soundButton" class="iconbtn glass" type="button" aria-label="소리 끄기" title="소리 끄기">🔊</button>
     </div>
   </header>
 
@@ -744,6 +852,11 @@
 
   <div id="toast"></div>
 
+  <button id="transformBtn" type="button" aria-label="2공학관 리디자인 변신시키기">
+    <span class="tb-ico" aria-hidden="true">✨</span>
+    <span class="tb-txt">2공학관 변신시키기</span>
+  </button>
+
   <section id="docent" class="glass" aria-label="전시 도슨트 카드">
     <div id="docentHandle" role="button" tabindex="0" aria-label="도슨트 카드 접기·펼치기">
       <span class="grab"></span>
@@ -756,19 +869,32 @@
       <div id="docentTrack">
 
         <article class="card">
-          <h2>새로운 2공학관, OPEN IDEA</h2>
-          <p>배움과 작업이 따로 머물던 옛 2공학관을 허물고 새롭게 연 OPEN IDEA입니다. 막혀 있던 벽 대신 중앙 보이드(VOID)를 비워, 층과 층, 사람과 사람의 시선이 자연스럽게 이어지도록 설계했습니다.</p>
-          <button id="ctaDocent" class="cta" type="button">3층 전시 이어서 보기 <span aria-hidden="true">›</span></button>
+          <p class="eyebrow">🏛️ Scan complete · 2공학관</p>
+          <h2>닫혀 있던 공학관이 열린 스튜디오로</h2>
+          <p>벽을 걷어내고 중앙을 비웠어요. 변신 버튼을 누르면 낡은 건물이 빛을 감으며 새 공간으로 바뀝니다.</p>
+          <div class="tags">
+            <span class="tag">중앙 보이드</span>
+            <span class="tag">1F~4F 수직 연결</span>
+            <span class="tag">OPEN IDEA</span>
+          </div>
+          <button id="ctaDocent" class="cta" type="button">✨ 변신 시작하기 <span aria-hidden="true">›</span></button>
         </article>
 
         <article class="card">
-          <h2>지금 보시는 곳은 3층, IDEA WORKS입니다</h2>
-          <p>2층 스튜디오에서 구상한 아이디어가 이곳 3D 프린터와 레이저 커터를 거쳐 실제 형태로 태어납니다. 완성된 작업은 바로 옆 오픈 스튜디오와 3.5층 OPEN REVIEW로 이어집니다.</p>
+          <p class="eyebrow">✨ 3F · IDEA WORKS</p>
+          <h2>도면이 실물이 되는 층</h2>
+          <p>3D 프린터와 레이저 커터가 도는 창작 스튜디오예요. 완성된 작업은 바로 옆 OPEN REVIEW에서 나눠요.</p>
+          <div class="tags">
+            <span class="tag">3D 프린터</span>
+            <span class="tag">레이저 커터</span>
+            <span class="tag">OPEN REVIEW</span>
+          </div>
         </article>
 
         <article class="card">
-          <h2>층을 따라 흐르는 작업의 여정</h2>
-          <p>1층의 대화에서 시작된 생각이 2층의 설계와 3층의 제작을 거쳐 4층의 전시로 완성됩니다.</p>
+          <p class="eyebrow">🔍 층별 하이라이트</p>
+          <h2>작업이 층을 따라 흐르는 구조</h2>
+          <p>1F 대화 → 2F 설계 → 3F 제작 → 4F 전시. 지금은 제작과 촬영이 있는 3F예요.</p>
           <div class="floors">
             <div class="floor"><b>4F</b><span class="nm">IDEA SHARE</span><span class="kr">전시</span></div>
             <div class="floor"><b>3.5F</b><span class="nm">OPEN REVIEW</span><span class="kr">공개 발표</span></div>
@@ -951,7 +1077,8 @@
       id: null, video: null, texture: null, plane: null,
       sourceIndex: 0, timer: null
     };
-    let soundEnabled = false;
+    let soundEnabled = true;      // 효과음 기본 ON (아이폰은 첫 터치에서 오디오가 열립니다)
+    let fxPreviewMode = new URLSearchParams(location.search).get("fx") === "1";
 
     const camWorld = new THREE.Vector3();
     const objWorld = new THREE.Vector3();
@@ -1141,6 +1268,132 @@
       return [first, second, VIDEO_FALLBACK].filter(Boolean);
     }
 
+    /* ══════════════════════════════════════════════════════════════
+       🔊 효과음 — Web Audio 로 직접 합성 (MP3 파일 없이 동작)
+       아이폰 사파리는 첫 터치에서만 소리를 열어 주기 때문에,
+       화면을 처음 누를 때 unlock() 으로 오디오 문을 열어 둡니다.
+       ══════════════════════════════════════════════════════════════ */
+    const sfx = (() => {
+      let ctx = null;
+      let master = null;
+      let noiseBuf = null;
+
+      function ensure() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ctx) {
+          try {
+            ctx = new AC();
+            master = ctx.createGain();
+            master.gain.value = 0.85;
+            master.connect(ctx.destination);
+          } catch (e) {
+            console.warn("[AR] 오디오 시작 실패:", e);
+            ctx = null;
+            return null;
+          }
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      // 이미 열어 둔 오디오 + 소리 ON 일 때만 소리를 냅니다
+      function live() {
+        if (!soundEnabled || !ctx || ctx.state === "closed") return null;
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function noise() {
+        if (noiseBuf) return noiseBuf;
+        const len = Math.floor(ctx.sampleRate * 1.4);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return noiseBuf;
+      }
+
+      function tone(freq, dur, opts) {
+        const o = opts || {};
+        const c = live();
+        if (!c) return;
+        const t0 = c.currentTime + (o.delay || 0);
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = o.type || "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
+        const peak = o.peak === undefined ? 0.1 : o.peak;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.03, dur * 0.25));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g).connect(master);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.03);
+      }
+
+      // 솟아오르는 바람 소리 (변신 시작)
+      function whoosh() {
+        const c = live();
+        if (!c) return;
+        const src = c.createBufferSource();
+        src.buffer = noise();
+        const bp = c.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = 1.5;
+        const g = c.createGain();
+        const t0 = c.currentTime;
+        bp.frequency.setValueAtTime(280, t0);
+        bp.frequency.exponentialRampToValueAtTime(4200, t0 + 0.9);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.13, t0 + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.05);
+        src.connect(bp).connect(g).connect(master);
+        src.start(t0);
+        src.stop(t0 + 1.1);
+      }
+
+      return {
+        unlock() { ensure(); },
+
+        // 도슨트 카드·칩을 넘길 때: 유리잔을 톡 치는 소리
+        tap() {
+          tone(1320, 0.075, { peak: 0.07, to: 980 });
+          tone(2150, 0.05, { peak: 0.026, delay: 0.004 });
+        },
+
+        // 배치/조준: 레이더 락 두 번
+        scan() {
+          tone(880, 0.075, { type: "triangle", peak: 0.075 });
+          tone(1320, 0.09, { type: "triangle", peak: 0.075, delay: 0.1 });
+        },
+
+        // 변신: 상승하는 휘슬 + 반짝이는 차임
+        transform() {
+          whoosh();
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            tone(f, 0.85, { peak: 0.07, delay: 0.28 + i * 0.085 });
+          });
+          tone(1567.98, 0.7, { peak: 0.045, delay: 0.6 });
+          tone(2093.0, 0.55, { peak: 0.03, delay: 0.78 });
+        }
+      };
+    })();
+
+    // 첫 터치/키 입력에서 오디오와 영상 소리를 열어 둡니다 (iOS Safari 규칙)
+    (function armAudioUnlock() {
+      const unlock = () => {
+        sfx.unlock();
+        if (videoState.video && soundEnabled) videoState.video.muted = false;
+        document.removeEventListener("pointerdown", unlock);
+        document.removeEventListener("touchstart", unlock);
+        document.removeEventListener("keydown", unlock);
+      };
+      document.addEventListener("pointerdown", unlock, { passive: true });
+      document.addEventListener("touchstart", unlock, { passive: true });
+      document.addEventListener("keydown", unlock);
+    })();
+
     function updateSoundButton() {
       soundButton.textContent = soundEnabled ? "🔊" : "🔇";
       soundButton.classList.toggle("on", soundEnabled);
@@ -1161,7 +1414,8 @@
       videoState.texture = null;
       videoState.plane = null;
       videoState.sourceIndex = 0;
-      soundButton.hidden = true;
+      // 소리 버튼은 효과음용으로 항상 보이게 둡니다
+      updateSoundButton();
 
       if (videoState.timer) {
         clearTimeout(videoState.timer);
@@ -1195,7 +1449,7 @@
       const video = document.createElement("video");
       video.crossOrigin = "anonymous";
       video.loop = true;
-      video.muted = !soundEnabled;   // 자동 재생을 위해 기본 음소거
+      video.muted = true;            // 자동 재생을 위해 항상 무음으로 시작
       video.playsInline = true;
       video.preload = "auto";
       video.setAttribute("playsinline", "");
@@ -1265,7 +1519,16 @@
         soundButton.hidden = false;
         updateSoundButton();
 
+        // 영상이 재생되기 시작하면, 다음 터치에서 영상 소리도 켜지게 준비
+        const armVideoSound = () => {
+          const on = () => {
+            if (videoState.video === video && soundEnabled) video.muted = false;
+          };
+          document.addEventListener("pointerdown", on, { once: true, passive: true });
+        };
+
         const played = video.play();
+        if (played && played.then) played.then(armVideoSound).catch(() => {});
         if (played && played.catch) {
           played.catch((error) => {
             console.log("영상 재생 오류:", error);
@@ -1297,11 +1560,14 @@
     }
 
     soundButton.addEventListener("click", async () => {
-      if (!videoState.video) return;
       soundEnabled = !soundEnabled;
-      videoState.video.muted = !soundEnabled;
+      sfx.unlock();                       // 이 탭에서 오디오를 열어 둡니다
+      if (videoState.video) {
+        videoState.video.muted = !soundEnabled;
+        try { await videoState.video.play(); } catch (e) { console.log("영상 재생 오류:", e); }
+      }
       updateSoundButton();
-      try { await videoState.video.play(); } catch (e) { console.log("영상 재생 오류:", e); }
+      if (soundEnabled) sfx.tap();
     });
 
     // 30m 안의 가장 가까운 오브젝트 1개만 영상 재생
@@ -1451,6 +1717,320 @@
       );
     }
 
+    /* ══════════════════════════════════════════════════════════════
+       ✨ 2공학관 변신(Transform) 이펙트
+       스캔 링이 아래에서 위로 훑고 → 와이어프레임이 떠오른 뒤
+       솔리드 홀로그램으로 덮이며 건물이 제자리에 자리잡습니다.
+       ══════════════════════════════════════════════════════════════ */
+
+    const FX_CYAN = 0x9df3ff;
+    const FX_CYAN_COLOR = new THREE.Color(FX_CYAN);
+    const FX_DURATION = 2.0;      // 변신 한 번에 걸리는 시간(초)
+
+    function disposeTree(root) {
+      root.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => { if (m && m.dispose) m.dispose(); });
+        }
+      });
+    }
+
+    // 이펙트를 걷어내고 재질·크기를 원래대로 되돌립니다
+    function clearTransformFX(entry) {
+      const fx = entry && entry.fx;
+      if (!fx) return;
+      entry.fx = null;
+
+      if (fx.group && fx.group.parent) fx.group.parent.remove(fx.group);
+      disposeTree(fx.group);
+
+      fx.mats.forEach((m) => {
+        const s = m.userData.__fxState;
+        if (!s) return;
+        if (m.wireframe !== undefined) m.wireframe = s.wireframe;
+        m.opacity = s.opacity;
+        m.transparent = s.transparent;
+        m.depthWrite = s.depthWrite;
+        if (s.emissive && m.emissive) m.emissive.copy(s.emissive);
+        m.emissiveIntensity = s.emissiveIntensity;
+        m.needsUpdate = true;
+      });
+
+      if (fx.fit && fx.baseScale !== null) {
+        fx.fit.scale.setScalar(fx.baseScale);
+        fx.fit.position.y = fx.baseY;
+      }
+    }
+
+    function spawnTransformFX(entry, options) {
+      const opts = options || {};
+      if (!entry || !entry.model || !entry.content) return null;
+
+      clearTransformFX(entry);
+
+      const big = opts.big !== false;
+      const container = entry.content;
+      const model = entry.model;
+      const fit = opts.fit || entry.fit || null;
+
+      container.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(model);
+      const inv = new THREE.Matrix4().copy(container.matrixWorld).invert();
+      box.applyMatrix4(inv);
+
+      const baseY = box.min.y;
+      const height = Math.max(0.4, box.max.y - baseY);
+      const radius = Math.max(0.6, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2);
+      const cx = (box.min.x + box.max.x) / 2;
+      const cz = (box.min.z + box.max.z) / 2;
+
+      const group = new THREE.Group();
+      group.position.set(cx, baseY, cz);
+      container.add(group);
+
+      /* 1) 퍼져 나가며 위로 훑는 스캔 링 */
+      const rings = [];
+      const ringCount = big ? 3 : 2;
+      for (let i = 0; i < ringCount; i++) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.9, 1, 96),
+          new THREE.MeshBasicMaterial({
+            color: FX_CYAN,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            toneMapped: false
+          })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.renderOrder = 5;
+        ring.visible = false;
+        ring.userData.delay = i * (big ? 0.16 : 0.12);
+        group.add(ring);
+        rings.push(ring);
+      }
+
+      /* 2) 바닥에서 솟아오르는 빛 입자 */
+      const pCount = big ? 120 : 55;
+      const pPos = new Float32Array(pCount * 3);
+      const pData = [];
+      for (let i = 0; i < pCount; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = radius * (0.35 + Math.random() * 0.9);
+        pData.push({
+          a, r,
+          y: Math.random() * height,
+          vy: 0.8 + Math.random() * 1.7,
+          w: Math.random() * 6.283
+        });
+        pPos[i * 3] = Math.cos(a) * r;
+        pPos[i * 3 + 1] = 0;
+        pPos[i * 3 + 2] = Math.sin(a) * r;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+      const points = new THREE.Points(pGeo, new THREE.PointsMaterial({
+        color: 0xdaf8ff,
+        size: big ? 0.05 : 0.04,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false
+      }));
+      points.frustumCulled = false;
+      points.renderOrder = 6;
+      group.add(points);
+
+      /* 3) 층마다 떠 있는 하이라이트 비컨 */
+      const beacons = new THREE.Group();
+      if (big) {
+        const barGeo = new THREE.BoxGeometry(0.02, 1, 0.02);
+        const bCount = 6;
+        for (let i = 0; i < bCount; i++) {
+          const bar = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({
+            color: FX_CYAN,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            toneMapped: false
+          }));
+          const a = (i / bCount) * Math.PI * 2 + 0.5;
+          bar.position.set(
+            Math.cos(a) * radius * 0.92,
+            height * 0.42,
+            Math.sin(a) * radius * 0.92
+          );
+          bar.scale.y = height * 0.6;
+          bar.userData.phase = i * 1.05;
+          bar.renderOrder = 4;
+          beacons.add(bar);
+        }
+        group.add(beacons);
+      }
+
+      /* 4) 와이어프레임 → 솔리드로 넘길 때 되돌릴 원래 재질 값 */
+      const mats = [];
+      if (big) {
+        model.traverse((child) => {
+          if (!child.isMesh || !child.material) return;
+          const list = Array.isArray(child.material) ? child.material : [child.material];
+          list.forEach((m) => {
+            if (!m || m.userData.__fxState) return;
+            m.userData.__fxState = {
+              wireframe: !!m.wireframe,
+              opacity: m.opacity,
+              transparent: m.transparent,
+              depthWrite: m.depthWrite,
+              emissive: m.emissive ? m.emissive.clone() : null,
+              emissiveIntensity: m.emissiveIntensity === undefined ? 1 : m.emissiveIntensity
+            };
+            mats.push(m);
+          });
+        });
+      }
+
+      entry.fx = {
+        group, rings, points, pData, beacons, mats, big,
+        t: 0,
+        dur: big ? FX_DURATION : 1.2,
+        height, radius,
+        fit,
+        baseScale: fit ? fit.scale.x : null,
+        baseY: fit ? fit.position.y : null,
+        wire: false,
+        wireInit: false,
+        done: false,
+        onDone: typeof opts.onDone === "function" ? opts.onDone : null
+      };
+
+      return entry.fx;
+    }
+
+    function updateTransformFX(entry, delta) {
+      const fx = entry && entry.fx;
+      if (!fx || fx.done) return;
+
+      fx.t += delta;
+      const p = Math.min(1, fx.t / fx.dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+
+      /* 스캔 링: 아래에서 위로 올라가며 퍼지고 옅어짐 */
+      fx.rings.forEach((ring) => {
+        const lt = (fx.t - ring.userData.delay) / (fx.dur * 0.7);
+        if (lt <= 0 || lt >= 1) { ring.visible = false; return; }
+        ring.visible = true;
+        const s = 0.35 + lt * (fx.big ? 1.9 : 1.3);
+        ring.scale.set(s, s, s);
+        ring.position.y = lt * fx.height * (fx.big ? 0.7 : 0.45);
+        ring.material.opacity = Math.sin(Math.PI * lt) * (fx.big ? 0.9 : 0.5);
+      });
+
+      /* 입자 */
+      fx.points.material.opacity =
+        Math.sin(Math.PI * Math.min(1, p * 1.15)) * (fx.big ? 0.95 : 0.55);
+      const arr = fx.points.geometry.attributes.position.array;
+      for (let i = 0; i < fx.pData.length; i++) {
+        const d = fx.pData[i];
+        const y = (d.y + fx.t * d.vy) % fx.height;
+        const wob = Math.sin(fx.t * 1.8 + d.w) * 0.07;
+        arr[i * 3] = Math.cos(d.a) * (d.r + wob);
+        arr[i * 3 + 1] = Math.min(fx.height, y);
+        arr[i * 3 + 2] = Math.sin(d.a) * (d.r + wob);
+      }
+      fx.points.geometry.attributes.position.needsUpdate = true;
+
+      /* 비컨 펄스 */
+      if (fx.beacons.visible) {
+        fx.beacons.children.forEach((bar) => {
+          const pulse = 0.5 + 0.5 * Math.sin(fx.t * 3.4 + bar.userData.phase);
+          bar.material.opacity = 0.6 * pulse * Math.sin(Math.PI * Math.min(1, p * 1.3));
+        });
+      }
+
+      /* 건물이 살짝 작게 시작해 제자리로 자리잡는 모프 */
+      if (fx.big && fx.fit && fx.baseScale !== null) {
+        fx.fit.scale.setScalar(fx.baseScale * (0.88 + 0.12 * ease));
+        fx.fit.position.y = fx.baseY - fx.height * 0.06 * (1 - ease);
+      }
+
+      /* 와이어프레임 → 솔리드 홀로그램 리빌 */
+      if (fx.big && fx.mats.length) {
+        const wfEnd = 0.42;
+        const wantWire = p < wfEnd;
+
+        if (!fx.wireInit) {
+          fx.wireInit = true;
+          fx.mats.forEach((m) => { m.transparent = true; m.needsUpdate = true; });
+        }
+        if (wantWire !== fx.wire) {
+          fx.wire = wantWire;
+          fx.mats.forEach((m) => {
+            if (m.wireframe === undefined) return;
+            m.wireframe = wantWire;
+            m.needsUpdate = true;
+          });
+        }
+
+        fx.mats.forEach((m) => {
+          const s = m.userData.__fxState;
+          if (!s) return;
+          if (wantWire) {
+            const k = p / wfEnd;
+            m.opacity = 0.12 + (s.opacity - 0.12) * k;
+            if (s.emissive && m.emissive) {
+              m.emissive.copy(FX_CYAN_COLOR);
+              m.emissiveIntensity = 0.2 + 1.3 * k;
+            }
+          } else {
+            const k = (p - wfEnd) / (1 - wfEnd);
+            m.opacity = s.opacity;
+            if (s.emissive && m.emissive) {
+              m.emissive.copy(FX_CYAN_COLOR).lerp(s.emissive, k);
+              m.emissiveIntensity = 1.5 + (s.emissiveIntensity - 1.5) * k;
+            }
+          }
+        });
+      }
+
+      /* 끝나면 원래 모습으로 정확히 되돌리고 이펙트 정리 */
+      if (p >= 1) {
+        fx.done = true;
+        const onDone = fx.onDone;
+
+        if (fx.big) {
+          fx.mats.forEach((m) => {
+            const s = m.userData.__fxState;
+            if (!s) return;
+            if (m.wireframe !== undefined) m.wireframe = s.wireframe;
+            m.opacity = s.opacity;
+            m.transparent = s.transparent;
+            m.depthWrite = s.depthWrite;
+            if (s.emissive && m.emissive) m.emissive.copy(s.emissive);
+            m.emissiveIntensity = s.emissiveIntensity;
+            m.needsUpdate = true;
+          });
+        }
+        if (fx.fit && fx.baseScale !== null) {
+          fx.fit.scale.setScalar(fx.baseScale);
+          fx.fit.position.y = fx.baseY;
+        }
+
+        if (fx.group.parent) fx.group.parent.remove(fx.group);
+        const dead = fx.group;
+        setTimeout(() => disposeTree(dead), 120);
+        entry.fx = null;
+
+        if (onDone) onDone();
+      }
+    }
+
     function addEntry(o) {
       const root = new THREE.Group();
       const content = new THREE.Group();
@@ -1575,6 +2155,15 @@
           entry.hasModel = true;
           layoutPanels(entry);
 
+          // 건물이 자리를 잡으면 가볍게 스캔 링 인트로
+          spawnTransformFX(entry, { big: false });
+
+          // 변신 버튼을 먼저 눌렀다면, 모델이 뜨자마자 이어서 변신
+          if (pendingTransform) {
+            pendingTransform = false;
+            setTimeout(() => triggerTransform(), 450);
+          }
+
           // 원본 레이저 자리에 애니메이션 Laser.gltf를 넣고 13개 트랙을 재생
           addAnimatedLaser(entry, model);
 
@@ -1638,6 +2227,7 @@
 
       e.disposed = true;
       if (videoState.id === id) clearVideo();
+      if (e.fx) clearTransformFX(e);
 
       if (e.mixer) {
         e.mixer.stopAllAction();
@@ -1769,6 +2359,7 @@
           active.forEach((e) => {
             if (e.mixer) e.mixer.update(delta);
             if (e.laserMixer) e.laserMixer.update(delta);
+            if (e.fx) updateTransformFX(e, delta);
             if (e.spin) e.spin.rotation.y = (e.o.yaw || 0) + angle;
             e.root.getWorldPosition(objWorld);
             const dx = camWorld.x - objWorld.x, dz = camWorld.z - objWorld.z;
@@ -1826,8 +2417,9 @@
     }
 
     renderStatus();
+    updateSoundButton();
 
-    startAR();
+    if (!fxPreviewMode) startAR();
 
     // 실패했을 때 다시 시작 (설정을 고친 뒤 재시도)
     startButton.addEventListener("click", () => location.reload());
@@ -1946,6 +2538,11 @@
       renderStatus();
       setGpsOpen(false);   // 바로 촬영할 수 있게 패널은 접어 둡니다
 
+      if (!silent) {
+        sfx.unlock();
+        sfx.scan();        // 레이더 락
+      }
+
       if (silent) {
         showToast("지금 보는 방향 " + PLACE_AHEAD_M + "m 앞에 띄웠어요 · 다른 방향은 ↻ 재배치");
       } else {
@@ -1993,6 +2590,10 @@
       const activeCard = docentTrack.children[cardIndex];
       if (activeCard) docentViewport.style.height = activeCard.offsetHeight + "px";
 
+      // 변신 버튼이 카드 위에 겹치지 않도록 카드 높이를 CSS 변수로 넘김
+      const cardH = cardCollapsed ? 46 : docent.offsetHeight;
+      document.documentElement.style.setProperty("--docent-h", cardH + "px");
+
       dotButtons.forEach((dot, i) => {
         dot.classList.toggle("active", i === cardIndex);
       });
@@ -2007,11 +2608,14 @@
     }
 
     function goToCard(index) {
-      cardIndex = Math.max(0, Math.min(CARD_COUNT - 1, index));
+      const next = Math.max(0, Math.min(CARD_COUNT - 1, index));
+      if (next !== cardIndex) sfx.tap();
+      cardIndex = next;
       renderCard();
     }
 
     function setCollapsed(collapsed) {
+      if (collapsed !== cardCollapsed) sfx.tap();
       cardCollapsed = collapsed;
       docent.classList.toggle("collapsed", collapsed);
       renderCard();
@@ -2033,10 +2637,63 @@
       }
     });
 
-    // 카드 1의 버튼: "공간 이야기 자세히 보기" → 3층 설명 카드로 이동
+    // 카드 1의 버튼: "✨ 변신 시작하기" → 2공학관 변신 이펙트
     document.getElementById("ctaDocent").addEventListener("click", () => {
-      goToCard(1);
+      triggerTransform();
     });
+
+    /* ============ ✨ 2공학관 변신 버튼 ============ */
+    const transformButton = document.getElementById("transformBtn");
+    const transformLabel = transformButton.querySelector(".tb-txt");
+    const transformIcon = transformButton.querySelector(".tb-ico");
+
+    let transformRunning = false;
+    let pendingTransform = false;
+
+    function resetTransformButton() {
+      transformRunning = false;
+      transformButton.classList.remove("firing");
+      transformIcon.textContent = "🔄";
+      transformLabel.textContent = "다시 변신 보기";
+      transformButton.setAttribute("aria-label", "2공학관 변신 다시 보기");
+    }
+
+    function triggerTransform() {
+      const o = objects[0];
+      const entry = o ? active.get(o.id) : null;
+
+      // 아직 건물이 화면에 없으면: 지금 보는 방향에 띄우고 → 모델이 뜨면 이어서 변신
+      if (!entry || !entry.model) {
+        if (app && user) {
+          pendingTransform = true;
+          placeAhead({ silent: true });
+          showToast("건물을 띄우는 중이에요 — 바로 이어서 변신시킬게요");
+        } else {
+          showToast("카메라와 GPS를 먼저 켜 주세요", true);
+        }
+        return;
+      }
+
+      if (transformRunning) return;
+      transformRunning = true;
+
+      sfx.unlock();
+      sfx.scan();
+      setTimeout(() => sfx.transform(), 240);
+
+      transformButton.classList.add("firing");
+      transformLabel.textContent = "변신 중…";
+
+      spawnTransformFX(entry, { big: true, onDone: resetTransformButton });
+
+      // 이펙트가 중간에 사라져도 버튼이 잠긴 채로 남지 않게
+      setTimeout(() => { if (transformRunning) resetTransformButton(); },
+        FX_DURATION * 1000 + 700);
+
+      showToast("✨ 2공학관, 열린 창작 스튜디오로 변신!");
+    }
+
+    transformButton.addEventListener("click", triggerTransform);
 
     // 좌우 스와이프로 카드 넘기기
     let swipeActive = false;
@@ -2102,6 +2759,96 @@
     // 화면 회전·크기 변경, 웹폰트 로딩 뒤 카드 높이 다시 맞춤
     window.addEventListener("resize", renderCard);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderCard);
+
+    /* ── ?fx=1 미리보기: 카메라·GPS 없이 변신 이펙트만 크게 보기 ────
+       (현장에 나가지 않아도 이펙트를 확인할 때만 쓰는 숨은 모드) */
+    function startFxPreview() {
+      // 미리보기에서는 변신 버튼을 숨김 (카메라·GPS가 없어서 누를 수 없음)
+      const tb = document.getElementById("transformBtn");
+      if (tb) tb.style.display = "none";
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x06080c, 1);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.domElement.style.cssText = "position:fixed;inset:0;z-index:1;display:block";
+      document.body.insertBefore(renderer.domElement, document.body.firstChild);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 200);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x8a94a3, 1.2);
+      scene.add(hemi);
+      const key = new THREE.DirectionalLight(0xffffff, 2.2);
+      key.position.set(4, 8, 6);
+      scene.add(key);
+
+      const container = new THREE.Group();
+      scene.add(container);
+
+      const entry = {
+        o: { elevation: 0 },
+        content: container,
+        fit: null,
+        model: null,
+        fx: null
+      };
+
+      let loaded = false;
+      let wait = 0;
+
+      function play() {
+        if (entry.model) spawnTransformFX(entry, { big: true });
+      }
+
+      gltfLoader.load(MODEL_FILE, (gltf) => {
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const maxD = Math.max(size.x, size.y, size.z) || 1;
+
+        model.position.set(-center.x, -box.min.y, -center.z);
+
+        const fit = new THREE.Group();
+        fit.scale.setScalar(5.0 / maxD);
+        fit.add(model);
+        container.add(fit);
+
+        entry.fit = fit;
+        entry.model = model;
+
+        camera.position.set(0, 2.6, 8.4);
+        camera.lookAt(0, 1.7, 0);
+
+        loaded = true;
+        setTimeout(play, 500);
+      });
+
+      const previewClock = new THREE.Clock();
+      (function tick() {
+        requestAnimationFrame(tick);
+        const dt = Math.min(0.05, previewClock.getDelta());
+        if (entry.fx) updateTransformFX(entry, dt);
+        if (entry.fit) entry.fit.rotation.y += dt * 0.25;
+        wait += dt;
+        if (loaded && wait > 5.5) { wait = 0; play(); }
+        renderer.render(scene, camera);
+      })();
+
+      addEventListener("resize", () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+    }
+
+    if (fxPreviewMode) startFxPreview();
 
   </script>
 </body>
