@@ -2837,11 +2837,13 @@
         entry.fit = fit;
         entry.model = model;
 
-        camera.position.set(0, 2.5, 11.6);
-        camera.lookAt(0, 2.1, 0);
+        camera.position.set(0, 4.2, 13.2);
+        camera.lookAt(0, 1.9, 0);
 
         loaded = true;
         window.__fxPlay = play;   // 이펙트를 다시 보고 싶을 때 쓰는 숨은 손잡이
+        window.__fxEntry = entry;
+        window.__fxSlow = 1;      // 1보다 크면 천천히 (확인용)
         setTimeout(play, 500);
       });
 
@@ -2849,7 +2851,7 @@
       (function tick() {
         requestAnimationFrame(tick);
         const dt = Math.min(0.05, previewClock.getDelta());
-        if (entry.fx) updateTransformFX(entry, dt);
+        if (entry.fx) updateTransformFX(entry, dt / (window.__fxSlow || 1));
         if (entry.fit) entry.fit.rotation.y += dt * 0.25;
         wait += dt;
         if (loaded && wait > 5.5) { wait = 0; play(); }
