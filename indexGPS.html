@@ -1882,15 +1882,18 @@
           if (!child.isMesh || !child.material) return;
           const list = Array.isArray(child.material) ? child.material : [child.material];
           list.forEach((m) => {
-            if (!m || m.userData.__fxState) return;
-            m.userData.__fxState = {
-              wireframe: !!m.wireframe,
-              opacity: m.opacity,
-              transparent: m.transparent,
-              depthWrite: m.depthWrite,
-              emissive: m.emissive ? m.emissive.clone() : null,
-              emissiveIntensity: m.emissiveIntensity === undefined ? 1 : m.emissiveIntensity
-            };
+            if (!m) return;
+            // 처음 볼 때 한 번만 원래 값을 저장해 두고, 매번 mats 에는 다시 담습니다
+            if (!m.userData.__fxState) {
+              m.userData.__fxState = {
+                wireframe: !!m.wireframe,
+                opacity: m.opacity,
+                transparent: m.transparent,
+                depthWrite: m.depthWrite,
+                emissive: m.emissive ? m.emissive.clone() : null,
+                emissiveIntensity: m.emissiveIntensity === undefined ? 1 : m.emissiveIntensity
+              };
+            }
             mats.push(m);
           });
         });
