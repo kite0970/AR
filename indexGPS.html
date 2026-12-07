@@ -1758,7 +1758,8 @@
         m.needsUpdate = true;
       });
 
-      if (fx.fit && fx.baseScale !== null) {
+      // 큰 변신일 때만 건물 크기·높이를 되줌 (인트로는 건물을 건드리지 않음)
+      if (fx.big && fx.fit && fx.baseScale !== null) {
         fx.fit.scale.setScalar(fx.baseScale);
         fx.fit.position.y = fx.baseY;
       }
@@ -2020,7 +2021,7 @@
             m.needsUpdate = true;
           });
         }
-        if (fx.fit && fx.baseScale !== null) {
+        if (fx.big && fx.fit && fx.baseScale !== null) {
           fx.fit.scale.setScalar(fx.baseScale);
           fx.fit.position.y = fx.baseY;
         }
