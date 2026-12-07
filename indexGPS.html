@@ -2400,6 +2400,8 @@
 
         started = true;
         starting = false;
+        const tbEl = document.getElementById("transformBtn");
+        if (tbEl) tbEl.style.display = "";
 
         // 위치·방향이 둘 다 준비되는 대로 한 번만 자동 배치
         scheduleAutoPlace();
@@ -2413,6 +2415,8 @@
 
         showToast((error && (error.message || error.code)) || "카메라를 시작할 수 없습니다", true);
         startButton.style.display = "block";
+        const tbEl = document.getElementById("transformBtn");
+        if (tbEl) tbEl.style.display = "none";   // 카메라 실패 때 버튼이 겹치지 않게
       }
     }
 
@@ -2576,6 +2580,7 @@
     const prevCardButton = document.getElementById("prevCard");
     const nextCardButton = document.getElementById("nextCard");
     const dotButtons = Array.from(document.querySelectorAll("#dots .dot"));
+    const docentNav = document.getElementById("docentNav");
 
     const CARD_COUNT = docentTrack.children.length;
 
@@ -2590,8 +2595,12 @@
       const activeCard = docentTrack.children[cardIndex];
       if (activeCard) docentViewport.style.height = activeCard.offsetHeight + "px";
 
-      // 변신 버튼이 카드 위에 겹치지 않도록 카드 높이를 CSS 변수로 넘김
-      const cardH = cardCollapsed ? 46 : docent.offsetHeight;
+      // 변신 버튼이 카드 위에 정확히 놓이게 카드 높이를 CSS 변수로 넘김
+      // (docent.offsetHeight 는 높이 애니메이션 중이라 한 박자 늦게 계산됨)
+      const cardH = cardCollapsed
+        ? 46
+        : docentHandle.offsetHeight + (activeCard ? activeCard.offsetHeight : 0) +
+          docentNav.offsetHeight;
       document.documentElement.style.setProperty("--docent-h", cardH + "px");
 
       dotButtons.forEach((dot, i) => {
@@ -2766,6 +2775,11 @@
       // 미리보기에서는 변신 버튼을 숨김 (카메라·GPS가 없어서 누를 수 없음)
       const tb = document.getElementById("transformBtn");
       if (tb) tb.style.display = "none";
+      // 이펙트만 보이도록 도슨트 카드·GPS 패널은 접어 둡니다
+      const doc = document.getElementById("docent");
+      if (doc) doc.style.display = "none";
+      const gp = document.getElementById("gpsPanel");
+      if (gp) gp.style.display = "none";
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -2823,8 +2837,8 @@
         entry.fit = fit;
         entry.model = model;
 
-        camera.position.set(0, 2.6, 8.4);
-        camera.lookAt(0, 1.7, 0);
+        camera.position.set(0, 4.6, 12.6);
+        camera.lookAt(0, 1.6, 0);
 
         loaded = true;
         setTimeout(play, 500);
