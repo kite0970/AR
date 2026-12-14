@@ -1054,11 +1054,12 @@
           그 자리에서 모델을 갈아 끼웁니다 (이전 모델은 GPU에서 바로 버립니다) */
     const FLOOR_DEFAULT = "3f";
     const FLOORS = [
-      { id: "4f", label: "4F", name: "IDEA SHARE",  kr: "전시",     file: "./4floor.glb",              size: MODEL_SIZE },
-      { id: "3f", label: "3F", name: "IDEA WORKS",  kr: "제작·촬영", file: "./floor_3%20model.glb",      size: MODEL_SIZE },
-      { id: "2f", label: "2F", name: "IDEA STUDIO", kr: "설계",     file: "./2%20floor.glb",           size: MODEL_SIZE },
-      { id: "1f", label: "1F", name: "IDEA COMMONS", kr: "소통",    file: "./1%20floor.glb",           size: MODEL_SIZE }
+      { id: "4f", label: "4F", name: "IDEA SHARE",  kr: "전시",     file: "./4floor.glb",              size: MODEL_SIZE, faceYaw: Math.PI },
+      { id: "3f", label: "3F", name: "IDEA WORKS",  kr: "제작·촬영", file: "./floor_3%20model.glb",      size: MODEL_SIZE, faceYaw: 0 },
+      { id: "2f", label: "2F", name: "IDEA STUDIO", kr: "설계",     file: "./2%20floor.glb",           size: MODEL_SIZE, faceYaw: Math.PI },
+      { id: "1f", label: "1F", name: "IDEA COMMONS", kr: "소통",    file: "./1%20floor.glb",           size: MODEL_SIZE, faceYaw: Math.PI }
     ];
+    // faceYaw: 단면이 열린 정면이 +Z를 보도록 돌려 두는 값 (1F·2F·4F는 180° 반대라서 π)
 
     /* ── 10초 투명 알파 영상: 사파리용 / 크롬용 두 버전 ─────────────
        사파리 = HEVC with alpha (.mov) / 크롬 = VP9 with alpha (.webm)
@@ -2776,7 +2777,8 @@
         file: (floorById(activeFloor) || floorById(FLOOR_DEFAULT)).file,
         size: (floorById(activeFloor) || floorById(FLOOR_DEFAULT)).size || cfg.modelSize,
         elevation: cfg.elevation,
-        floor: activeFloor
+        floor: activeFloor,
+        faceYaw: (floorById(activeFloor) || floorById(FLOOR_DEFAULT)).faceYaw || 0
       }];
 
       if (EXTRA_OBJECT.use) {
@@ -2864,7 +2866,7 @@
             if (e.mixer) e.mixer.update(delta);
             if (e.laserMixer) e.laserMixer.update(delta);
             if (e.fx) updateTransformFX(e, delta);
-            if (e.spin) e.spin.rotation.y = (e.o.yaw || 0) + angle;
+            if (e.spin) e.spin.rotation.y = (e.o.yaw || 0) + (e.o.faceYaw || 0) + angle;
             e.root.getWorldPosition(objWorld);
             const dx = camWorld.x - objWorld.x, dz = camWorld.z - objWorld.z;
             e.panels.rotation.y = Math.atan2(dx, dz);
@@ -3034,7 +3036,7 @@
         // 이미 떠 있는 건은 다시 만들지 않고 LocAR 좌표만 옮깁니다
         try {
           locar.add(entry.root, o.lng, o.lat, 0);
-          if (entry.spin) entry.spin.rotation.y = o.yaw;
+          if (entry.spin) entry.spin.rotation.y = (o.yaw || 0) + (o.faceYaw || 0);
         } catch (err) {
           // LocAR가 좌표 갱신을 거부하면(원점 재설정 등) 내렸다가 새 자리에 다시 올립니다
           console.warn("[AR] 위치 갱신 실패 — 새 자리에 다시 올립니다", err);
@@ -3122,13 +3124,19 @@
       activeFloor = f.id;
 
       const o = objects && objects.length ? objects[0] : null;
+      const entry = o ? active.get(o.id) : null;
+
       if (o) {
         o.file = f.file;
         o.size = f.size;
         o.floor = f.id;
+        o.faceYaw = f.faceYaw || 0;
+        // 모델을 새로 올리기 전에라도 정면 방향은 바로 맞춰 둡니다
+        if (entry && entry.spin) {
+          entry.spin.rotation.y = (o.yaw || 0) + o.faceYaw;
+        }
       }
 
-      const entry = o ? active.get(o.id) : null;
       updateFloorUI();
 
       // 아직 건물이 화면에 없으면 기억만 바꿔 두고, 뜰 때 그 층으로 뜹니다
@@ -3400,6 +3408,7 @@
       const params = new URLSearchParams(location.search);
       const previewFloor = floorById(params.get("floor")) || floorById(FLOOR_DEFAULT) || FLOORS[0];
       const calm = params.get("calm") === "1";
+      const rotDeg = Number(params.get("rot") || 0) || 0;   // 정면에서 더 돌려 볼 때(검사용)
 
       // 미리보기에서는 변신 버튼을 숨김 (카메라·GPS가 없어서 누를 수 없음)
       const tb = document.getElementById("transformBtn");
@@ -3481,12 +3490,14 @@
         fit.scale.setScalar(5.0 / maxD);
         fit.add(model);
         container.add(fit);
+        // 본 화면과 같은 정면으로 맞춰 둡니다 (+rot 으로 더 돌려 볼 수 있음)
+        fit.rotation.y = (previewFloor.faceYaw || 0) + (rotDeg * Math.PI) / 180;
 
         entry.fit = fit;
         entry.model = model;
 
-        camera.position.set(0, 4.2, 13.2);
-        camera.lookAt(0, 1.9, 0);
+        camera.position.set(0, 2.35, 6.4);
+        camera.lookAt(0, 1.15, 0);
 
         // 지금 보고 있는 층 이름 (스크린샷 확인용)
         const cap = document.createElement("div");
