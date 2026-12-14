@@ -1022,8 +1022,10 @@
   <script>
     // 화면에는 안 보이지만, 문제가 생겼을 때 원인을 바로 볼 수 있게 오류를 모아 둡니다
     window.__arErrors = [];
-    addEventListener("error", (e) => window.__arErrors.push(String((e && (e.message || e.error)) || e)));
-    addEventListener("unhandledrejection", (e) => window.__arErrors.push(String(e && e.reason)));
+    addEventListener("error", (e) => window.__arErrors.push(
+      String((e && (e.message || e.error)) || e) +
+      (e && e.error && e.error.stack ? " @ " + e.error.stack : "")));
+    addEventListener("unhandledrejection", (e) => window.__arErrors.push(String(e && e.reason && (e.reason.stack || e.reason))));
   </script>
 
   <script type="module">
