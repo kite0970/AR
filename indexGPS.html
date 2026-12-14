@@ -732,6 +732,98 @@
       color: var(--txt-3);
     }
 
+    /* 층 안내를 버튼으로 — 누르면 그 층 모델로 바뀝니다 */
+    button.floor {
+      width: 100%;
+      font-family: inherit;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 160ms ease, border-color 160ms ease, transform 120ms ease;
+    }
+
+    button.floor:active { transform: scale(0.985); }
+
+    button.floor[disabled] {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    button.floor .nm { color: rgba(255, 255, 255, 0.86); }
+
+    button.floor.here .nm { color: #fff; font-weight: 600; }
+
+    .card .hintRow {
+      display: block;
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: var(--txt-3);
+    }
+
+    /* ───── 왼쪽 층 선택 레일 (엘리베이터 버튼처럼) ───── */
+    #floorRail {
+      position: fixed;
+      left: calc(8px + env(safe-area-inset-left));
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 6px 8px;
+      border-radius: 17px;
+      --fr: 34px;
+      transition: opacity 200ms ease;
+    }
+
+    #floorRail .frCap {
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--txt-3);
+      padding-bottom: 1px;
+    }
+
+    .frBtn {
+      position: relative;
+      width: var(--fr);
+      height: var(--fr);
+      padding: 0;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.7);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .frBtn.on {
+      background: #fff;
+      border-color: #fff;
+      color: #0a0c10;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .frBtn[disabled] { opacity: 0.32; }
+
+    /* 모델을 불러오는 동안 그 층 버튼이 살짝 깜빡입니다 */
+    .frBtn.busy {
+      animation: frPulse 900ms ease-in-out infinite;
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    @keyframes frPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
     #docentNav {
       display: flex;
       align-items: center;
@@ -857,6 +949,15 @@
     <span class="tb-txt">2공학관 변신시키기</span>
   </button>
 
+  <!-- 왼쪽 층 선택 레일 · 누르면 그 층 3D 모델로 갈아 끼웁니다 -->
+  <nav id="floorRail" class="glass" aria-label="층 선택">
+    <span class="frCap">층</span>
+    <button class="frBtn" type="button" data-floor="4f" aria-label="4층 모델 보기" aria-pressed="false">4F</button>
+    <button class="frBtn" type="button" data-floor="3f" aria-label="3층 모델 보기" aria-pressed="true">3F</button>
+    <button class="frBtn" type="button" data-floor="2f" aria-label="2층 모델 보기" aria-pressed="false">2F</button>
+    <button class="frBtn" type="button" data-floor="1f" aria-label="1층 모델 보기" aria-pressed="false">1F</button>
+  </nav>
+
   <section id="docent" class="glass" aria-label="전시 도슨트 카드">
     <div id="docentHandle" role="button" tabindex="0" aria-label="도슨트 카드 접기·펼치기">
       <span class="grab"></span>
@@ -894,13 +995,13 @@
         <article class="card">
           <p class="eyebrow">🔍 층별 하이라이트</p>
           <h2>작업이 층을 따라 흐르는 구조</h2>
-          <p>1F 대화 → 2F 설계 → 3F 제작 → 4F 전시. 지금은 제작과 촬영이 있는 3F예요.</p>
+          <p>1F 대화 → 2F 설계 → 3F 제작 → 4F 전시. <span id="nowFloor">지금은 제작과 촬영이 있는 3F예요.</span> <span class="hintRow">층을 누르면 그 층 모델로 바뀝니다.</span></p>
           <div class="floors">
-            <div class="floor"><b>4F</b><span class="nm">IDEA SHARE</span><span class="kr">전시</span></div>
-            <div class="floor"><b>3.5F</b><span class="nm">OPEN REVIEW</span><span class="kr">공개 발표</span></div>
-            <div class="floor here"><b>3F</b><span class="nm">IDEA WORKS</span><span class="kr">제작·촬영</span></div>
-            <div class="floor"><b>2F</b><span class="nm">IDEA STUDIO</span><span class="kr">설계</span></div>
-            <div class="floor"><b>1F</b><span class="nm">IDEA COMMONS</span><span class="kr">소통</span></div>
+            <button class="floor" type="button" data-floor="4f"><b>4F</b><span class="nm">IDEA SHARE</span><span class="kr">전시</span></button>
+            <button class="floor" type="button" disabled><b>3.5F</b><span class="nm">OPEN REVIEW</span><span class="kr">공개 발표</span></button>
+            <button class="floor here" type="button" data-floor="3f"><b>3F</b><span class="nm">IDEA WORKS</span><span class="kr">제작·촬영</span></button>
+            <button class="floor" type="button" data-floor="2f"><b>2F</b><span class="nm">IDEA STUDIO</span><span class="kr">설계</span></button>
+            <button class="floor" type="button" data-floor="1f"><b>1F</b><span class="nm">IDEA COMMONS</span><span class="kr">소통</span></button>
           </div>
         </article>
 
@@ -948,6 +1049,16 @@
     /* ── 3D 오브젝트 ──────────────────────────────────────────────── */
     const MODEL_FILE = "./floor_3%20model.glb";  // ← 새 .glb / .gltf 파일명
     const MODEL_SIZE = 5.0;             // 가장 긴 변 길이(m)
+
+    /* ── 층별 모델: 왼쪽 레일(1F·2F·3F·4F)이나 도슨트 카드의 층 목록을 누르면
+          그 자리에서 모델을 갈아 끼웁니다 (이전 모델은 GPU에서 바로 버립니다) */
+    const FLOOR_DEFAULT = "3f";
+    const FLOORS = [
+      { id: "4f", label: "4F", name: "IDEA SHARE",  kr: "전시",     file: "./4floor.glb",              size: MODEL_SIZE },
+      { id: "3f", label: "3F", name: "IDEA WORKS",  kr: "제작·촬영", file: "./floor_3%20model.glb",      size: MODEL_SIZE },
+      { id: "2f", label: "2F", name: "IDEA STUDIO", kr: "설계",     file: "./2%20floor.glb",           size: MODEL_SIZE },
+      { id: "1f", label: "1F", name: "IDEA COMMONS", kr: "소통",    file: "./1%20floor.glb",           size: MODEL_SIZE }
+    ];
 
     /* ── 10초 투명 알파 영상: 사파리용 / 크롬용 두 버전 ─────────────
        사파리 = HEVC with alpha (.mov) / 크롬 = VP9 with alpha (.webm)
@@ -1069,6 +1180,10 @@
     // 자동 회전 경과 시간 (초)
     let autoRotateTime = 0;
     let lastVideoCheckAt = 0;
+
+    // 지금 보고 있는 층 (1f · 2f · 3f · 4f) 과 층 모델을 불러오는 중인지
+    let activeFloor = FLOOR_DEFAULT;
+    let floorBusy = false;
 
     const gltfLoader = new GLTFLoader();
     const textureLoader = new THREE.TextureLoader();
@@ -2035,6 +2150,502 @@
       }
     }
 
+    /* ═════════════════════════════════════════════════════════════════
+       🪵 층별 따뜻한 건축 재질
+       .glb 안에는 텍스처가 한 장도 없습니다(전부 단색 회색).
+       그래서 캔버스로 나뭇결·콘크리트·금속 무늬를 그려 입히고,
+       메시 경로 이름 + 재질 이름으로 무엇인지 알아보고 칠합니다.
+       (원본 .glb 는 건드리지 않고 브라우저에서만 바꿉니다)
+       ══════════════════════════════════════════════════════════════════ */
+
+    const MAT_TILE = 26;    // 텍스처 한 장이 덮는 크기(모델 단위) — 모델 가로 72 ≈ 5m 이므로 26 ≈ 1.8m
+    const TEX_SIZE = 512;
+
+    function texCanvas() {
+      const c = document.createElement("canvas");
+      c.width = TEX_SIZE;
+      c.height = TEX_SIZE;
+      return c;
+    }
+
+    function toTexture(canvas) {
+      const t = new THREE.CanvasTexture(canvas);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    }
+
+    /* 나뭇결 — 세로로 흐르는 결 + 널(판) 이음선 */
+    function woodTexture(base, dark, cols) {
+      const c = texCanvas();
+      const g = c.getContext("2d");
+      const W = c.width, H = c.height;
+      const n = cols || 4;
+      const cw = W / n;
+
+      g.fillStyle = base;
+      g.fillRect(0, 0, W, H);
+
+      // 널마다 아주 살짝 다른 톤
+      for (let i = 0; i < n; i++) {
+        g.fillStyle = i % 2 ? "rgba(255,255,255,0.055)" : "rgba(0,0,0,0.045)";
+        g.fillRect(i * cw, 0, cw, H);
+      }
+
+      // 가는 결
+      for (let i = 0; i < 240; i++) {
+        const x = Math.random() * W;
+        const a = 0.03 + Math.random() * 0.09;
+        g.strokeStyle = Math.random() > 0.45
+          ? "rgba(0,0,0," + a.toFixed(3) + ")"
+          : "rgba(255,255,255," + (a * 1.2).toFixed(3) + ")";
+        g.lineWidth = 0.6 + Math.random() * 3.2;
+        g.beginPath();
+        const wob = 1.2 + Math.random() * 3.4;
+        g.moveTo(x, 0);
+        for (let y = 0; y <= H; y += H / 6) {
+          g.lineTo(x + Math.sin((y / H) * Math.PI * 2 + i) * wob, y);
+        }
+        g.stroke();
+      }
+
+      // 굵은 결 몇 줄
+      for (let i = 0; i < 14; i++) {
+        const x = Math.random() * W;
+        g.strokeStyle = dark;
+        g.globalAlpha = 0.06 + Math.random() * 0.08;
+        g.lineWidth = 1.4 + Math.random() * 2.4;
+        g.beginPath();
+        g.moveTo(x, 0);
+        for (let y = 0; y <= H; y += H / 8) {
+          g.lineTo(x + Math.sin((y / H) * Math.PI * 2 + i) * (2 + Math.random()), y);
+        }
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+
+      // 널 이음선
+      for (let i = 1; i < n; i++) {
+        const x = i * cw;
+        g.strokeStyle = "rgba(0,0,0,0.17)";
+        g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+        g.strokeStyle = "rgba(255,255,255,0.12)";
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x + 1.7, 0); g.lineTo(x + 1.7, H); g.stroke();
+      }
+
+      return toTexture(c);
+    }
+
+    /* 콘크리트·석재 — 얼룩 + 골재 알갱이 */
+    function concreteTexture(base, strength) {
+      const c = texCanvas();
+      const g = c.getContext("2d");
+      const W = c.width, H = c.height;
+      const s = strength || 1;
+
+      g.fillStyle = base;
+      g.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 26; i++) {
+        const x = Math.random() * W, y = Math.random() * H;
+        const r = 20 + Math.random() * 90;
+        const rg = g.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, Math.random() > 0.5
+          ? "rgba(0,0,0," + (0.05 * s).toFixed(3) + ")"
+          : "rgba(255,255,255," + (0.06 * s).toFixed(3) + ")");
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+      }
+
+      for (let i = 0; i < 4200; i++) {
+        const x = Math.random() * W, y = Math.random() * H;
+        const sz = Math.random() < 0.86 ? 1 : 2;
+        g.fillStyle = Math.random() > 0.5
+          ? "rgba(255,255,255," + (0.04 + Math.random() * 0.06).toFixed(3) + ")"
+          : "rgba(0,0,0," + (0.03 + Math.random() * 0.05).toFixed(3) + ")";
+        g.fillRect(x, y, sz, sz);
+      }
+
+      return toTexture(c);
+    }
+
+    /* 헤어라인 금속 — 가늘고 긴 결 */
+    function metalTexture(base) {
+      const c = texCanvas();
+      const g = c.getContext("2d");
+      const W = c.width, H = c.height;
+
+      g.fillStyle = base;
+      g.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 900; i++) {
+        const x = Math.random() * W;
+        const a = 0.02 + Math.random() * 0.06;
+        g.strokeStyle = Math.random() > 0.5
+          ? "rgba(255,255,255," + a.toFixed(3) + ")"
+          : "rgba(0,0,0," + a.toFixed(3) + ")";
+        g.lineWidth = 0.5 + Math.random() * 1.6;
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.lineTo(x + (Math.random() - 0.5) * 6, H);
+        g.stroke();
+      }
+
+      return toTexture(c);
+    }
+
+    /* 한 층에 쓰는 재질 세트 (층을 바꿀 때마다 새로 만들고 이전 것은 함께 버립니다) */
+    function buildWarmMaterials() {
+      const birch  = woodTexture("#e9dbc4", "#b98f63", 4);   // 밝은 자작나무
+      const birch2 = woodTexture("#e4d3ba", "#ad8156", 3);
+      const walnut = woodTexture("#6b4a34", "#33231a", 3);   // 진한 월넛
+      const concL  = concreteTexture("#c9c5bd", 1.0);
+      const concM  = concreteTexture("#8f8c86", 1.2);
+      const concD  = concreteTexture("#5c5b57", 1.3);
+      const stone  = concreteTexture("#d9d5cc", 0.8);
+      const steelT = metalTexture("#c6c9cc");
+      const brassT = metalTexture("#c9a227");
+
+      const std = (o) => new THREE.MeshStandardMaterial(o);
+
+      return {
+        /* 나무 */
+        wood: std({ map: birch, roughness: 0.68, metalness: 0.02, envMapIntensity: 0.45 }),
+        woodWarm: std({ map: birch2, roughness: 0.6, metalness: 0.03, envMapIntensity: 0.5 }),
+        walnut: std({ map: walnut, roughness: 0.5, metalness: 0.05, envMapIntensity: 0.6 }),
+
+        /* 천장·콘크리트·석고 */
+        ceiling: std({ color: 0xefeae3, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.3 }),
+        ceilingDark: std({ map: concD, color: 0x8f8d89, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.25 }),
+        concrete: std({ map: concL, roughness: 0.9, metalness: 0.02, envMapIntensity: 0.35 }),
+        concreteMid: std({ map: concM, roughness: 0.86, metalness: 0.04, envMapIntensity: 0.4 }),
+        concreteDark: std({ map: concD, roughness: 0.85, metalness: 0.05, envMapIntensity: 0.4 }),
+        plaster: std({ color: 0xe6e1d9, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.3 }),
+        stone: std({ map: stone, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.3 }),
+        soil: std({ color: 0x2f2820, roughness: 0.95, metalness: 0.0 }),
+
+        /* 금속 */
+        steel: std({ map: steelT, color: 0xdfe3e6, metalness: 0.9, roughness: 0.3, envMapIntensity: 1.1 }),
+        steelDark: std({ map: steelT, color: 0x6f7478, metalness: 0.85, roughness: 0.38, envMapIntensity: 1.0 }),
+        darkMetal: std({ color: 0x26241f, metalness: 0.6, roughness: 0.34, envMapIntensity: 0.9 }),
+        brass: std({ map: brassT, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.2 }),
+
+        /* 유리·화면 */
+        glass: std({
+          color: 0xcfe2ef, transparent: true, opacity: GLASS_OPACITY, depthWrite: false,
+          roughness: 0.06, metalness: 0.15, side: THREE.DoubleSide, envMapIntensity: 1.4
+        }),
+        screen: std({ color: 0x101010, roughness: 0.55, metalness: 0.25, envMapIntensity: 0.6 }),
+
+        /* 소품 */
+        orange: std({ color: 0xd9552a, roughness: 0.52, metalness: 0.0, envMapIntensity: 0.5 }),
+        plant: std({ color: 0x4b6b33, roughness: 0.85, metalness: 0.0 }),
+        paper: std({ color: 0xf3f1ec, roughness: 0.8, metalness: 0.0 }),
+        white: std({ color: 0xf5f4f1, roughness: 0.55, metalness: 0.05 }),
+        fabric: std({ color: 0x8f8c86, roughness: 0.92, metalness: 0.0 }),
+        glow: std({ color: 0xfff6e6, emissive: 0xffdca8, emissiveIntensity: 1.4, roughness: 0.4, metalness: 0.0 })
+      };
+    }
+
+    /* 재질·경로 이름 비교용: 글자·숫자·한글만 남기고 소문자로 */
+    function normName(v) {
+      return String(v === null || v === undefined ? "" : v)
+        .toLowerCase()
+        .replace(/[^0-9a-z가-힣]/g, "");
+    }
+
+    /* 루트부터 이 메시까지의 노드 이름 경로 (예: "사각화분1/boole0/cube1") */
+    function nodePath(obj) {
+      const parts = [];
+      let n = obj;
+      while (n && !n.isScene) {
+        if (n.name) parts.unshift(normName(n.name));
+        n = n.parent;
+      }
+      return parts.join("/");
+    }
+
+    /* 나뭇결이 벽에서는 세로로, 바닥에서는 널 방향으로 흐르게
+       메시 법선을 보고 가장 가까운 축으로 투영해 UV를 다시 깝니다 */
+    function remapUVs(geometry) {
+      const pos = geometry.getAttribute("position");
+      const nor = geometry.getAttribute("normal");
+      if (!pos || !nor) return;
+      const uv = new Float32Array(pos.count * 2);
+      const s = 1 / MAT_TILE;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const ax = Math.abs(nor.getX(i));
+        const ay = Math.abs(nor.getY(i));
+        const az = Math.abs(nor.getZ(i));
+        let u, v;
+        if (ay >= ax && ay >= az) { u = x; v = z; }        // 바닥·천장 → 수평 투영
+        else if (ax >= az) { u = z; v = y; }               // X축을 보는 벽
+        else { u = x; v = y; }                             // Z축을 보는 벽
+        uv[i * 2] = u * s;
+        uv[i * 2 + 1] = v * s;
+      }
+      geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    }
+
+    /* 층별 재질 규칙 — 위에서부터 먼저 걸리는 것이 이깁니다.
+       검사 문자열은 "노드경로|재질이름" 입니다 (공백·점 제거, 소문자) */
+    const FLOOR_MATERIAL_RULES = {
+      /* 1F IDEA COMMONS · CRITIC ROOM */
+      "1f": [
+        [/천장/, "ceiling"],
+        [/스툴/, "orange"],                        // 주황 원형 스툴 3개
+        [/사각화분.*\/cube1$/, "soil"],            // 화분 속 흙
+        [/사각화분/, "stone"],                     // 콘크리트 화분통
+        [/대형계단|계단/, "woodWarm"],             // 계단식 좌석 + 계단
+        [/오픈선반/, "walnut"],                    // 진한 월넛 벽 선반
+        [/간판/, "white"],
+        [/문/, "white"],
+        [/책상다리|원의자|고정|화면|하부|다리/, "steel"],   // 스틸 테이블
+        [/grass/, "plant"],
+        [/반사스크린/, "plaster"],
+        [/벽|방/, "wood"],                          // 벽 + 바닥(자작나무)
+        [/\|철재$/, "steel"],
+        [/\|mat11$/, "plant"],
+        [/\|mat$/, "darkMetal"],
+        [/\|mat18$/, "darkMetal"],
+        [/\|mat8$/, "plaster"]
+      ],
+
+      /* 2F IDEA STUDIO */
+      "2f": [
+        [/천장/, "ceiling"],
+        [/스케치보드/, "white"],
+        [/난간|창문|테라스|유리/, "glass"],          // 난간·창 유리
+        [/의자/, "orange"],                         // 주황 바 스툴
+        [/계단/, "steel"],                          // 은색 계단
+        [/아이디어책상/, "steel"],                   // 은색 카운터
+        [/컴퓨터책상/, "plaster"],
+        [/철재|철제/, "steelDark"],
+        [/가죽/, "fabric"],
+        [/포스터|종이/, "paper"],
+        [/액정/, "screen"],
+        [/애플펜슬|화이트보드/, "white"],
+        [/grass/, "plant"],
+        [/벽/, "wood"],
+        [/\|유리$/, "glass"],
+        [/\|창문$/, "glass"],
+        [/\|철재$/, "steelDark"],
+        [/\|철제$/, "steelDark"],
+        [/\|계단1$/, "steel"],
+        [/\|가죽$/, "fabric"],
+        [/\|mat$/, "darkMetal"],
+        [/\|mat18$/, "darkMetal"],
+        [/\|mat8$/, "plaster"],
+        [/\|mat4$/, "concreteMid"],
+        [/\|mat3$/, "plaster"]
+      ],
+
+      /* 4F IDEA SHARE (IDEA EXCHANGE) */
+      "4f": [
+        [/천장/, "ceilingDark"],                    // 어두운 콘크리트 천장
+        [/간판/, "darkMetal"],                      // IDEA EXCHANGE 레터링
+        [/테라스/, "glass"],
+        [/액정/, "screen"],                         // 검은 화면 패널
+        [/발광/, "glow"],
+        [/국부등|조명/, "brass"],                    // 금색 팬던트 조명
+        [/전시작품/, "steel"],                      // 부스 금속 프레임
+        [/^cube\|mat17$/, "walnut"],                // 가운데 큰 월넛 진열장
+        [/벽/, "wood"],                             // 벽 + 바닥
+        [/^공간1/, "plaster"],                      // 모델에 남아 있던 옛 실내(작아서 안 보임)
+        [/\|mat18$/, "steelDark"],                  // 부스 몸체(메탈 그레이)
+        [/\|mat17$/, "plaster"],
+        [/\|mat8$/, "steel"],
+        [/\|mat$/, "darkMetal"],
+        [/\|벽$/, "wood"]
+      ]
+    };
+
+    /* 한 모델의 메시마다 규칙에 맞는 재질을 골라 입힙니다 */
+    function applyFloorMaterials(model, floorId) {
+      const rules = FLOOR_MATERIAL_RULES[floorId];
+      if (!rules) return [];          // 3F는 원본 재질 유지
+
+      const mats = buildWarmMaterials();
+      const log = [];
+
+      model.traverse((child) => {
+        if (!child.isMesh) return;
+
+        const first = Array.isArray(child.material) ? child.material[0] : child.material;
+        const fromName = first && first.name ? first.name : "";
+        const key = nodePath(child) + "|" + normName(fromName);
+
+        let picked = "plaster";
+        for (let i = 0; i < rules.length; i++) {
+          if (rules[i][0].test(key)) { picked = rules[i][1]; break; }
+        }
+
+        const mat = mats[picked] || mats.plaster;
+        if (mat.map) remapUVs(child.geometry);
+
+        if (Array.isArray(child.material)) {
+          child.material = child.material.map(() => mat);
+        } else {
+          child.material = mat;
+        }
+        if (mat.envMapIntensity === undefined) mat.envMapIntensity = 1.0;
+
+        log.push({ mesh: key, from: fromName, to: picked });
+      });
+
+      return log;
+    }
+
+    /* ── 모델을 화면(entry)에 올립니다. 층을 바꿀 때도 이 함수로 갈아 끼웁니다 ── */
+    function mountModel(entry, gltf, opts) {
+      const options = opts || {};
+      const size = Number.isFinite(options.size) ? options.size : cfg.modelSize;
+      const elevation = Number.isFinite(options.elevation) ? options.elevation : cfg.elevation;
+      const floorId = options.floor || FLOOR_DEFAULT;
+
+      const model = gltf.scene;
+
+      // glTF의 'glass' 재질만 반투명으로 바꿔 회색으로 보이던 유리면을 투명하게
+      model.traverse((child) => {
+        if (!child.isMesh) return;
+
+        child.frustumCulled = false;   // 애니메이션으로 바운딩 밖으로 나가도 사라지지 않게
+
+        const materials = Array.isArray(child.material)
+          ? child.material
+          : [child.material];
+
+        materials.forEach((material) => {
+          if (!material) return;
+
+          if (material.envMapIntensity !== undefined) material.envMapIntensity = 1.2;
+
+          const name = (material.name || "").toLowerCase();
+
+          if (name.includes(GLASS_MATERIAL_KEYWORD)) {
+            material.transparent = true;
+            material.opacity = GLASS_OPACITY;
+            material.depthWrite = false;
+
+            // 회색으로 보이던 원인(어두운 기본색 + 회색 발광) 제거
+            material.color.set(0xffffff);
+
+            if (material.emissive) {
+              material.emissive.set(0x000000);
+            }
+
+            material.metalness = 0.1;
+            material.roughness = 0.05;
+            material.side = THREE.DoubleSide;
+          }
+
+          material.needsUpdate = true;
+        });
+      });
+
+      // 층별 따뜻한 건축 재질 덮어쓰기 (1F·2F·4F). 3F는 원본 재질 그대로.
+      const applied = applyFloorMaterials(model, floorId);
+      window.__arMaterialLog = applied;
+
+      // 레이저 절단기는 3층 모델에만 있습니다 (층을 바꾸면 초기화)
+      entry.laserStatic = null;
+      entry.laserPivot = null;
+      if (entry.laserMixer) {
+        entry.laserMixer.stopAllAction();
+        entry.laserMixer = null;
+      }
+      model.traverse((child) => {
+        if (entry.laserStatic) return;
+        const rawName = (child.userData && child.userData.name) || "";
+        if (
+          LASER_STATIC_NAMES.includes(child.name) ||
+          LASER_STATIC_NAMES.includes(rawName)
+        ) {
+          entry.laserStatic = child;
+        }
+      });
+
+      const box = new THREE.Box3().setFromObject(model);
+      const bsize = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(bsize);
+      box.getCenter(center);
+
+      const maxDimension = Math.max(bsize.x, bsize.y, bsize.z);
+      if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
+        entry.fail.model = true;
+        renderStatus();
+        return;
+      }
+
+      // 원점을 바닥 중앙으로: 모델 최저점이 y=0 에 오게
+      model.position.set(-center.x, -box.min.y, -center.z);
+
+      // 이전 층 모델을 먼저 내립니다 (GPU 메모리에서도 버리기)
+      if (entry.fit) {
+        entry.content.remove(entry.fit);
+        disposeObject(entry.fit);
+        entry.fit = null;
+        entry.spin = null;
+        entry.model = null;
+        if (entry.mixer) {
+          entry.mixer.stopAllAction();
+          entry.mixer = null;
+        }
+      }
+
+      // 크기 맞춤(fit) + 자동 회전(spin) 그룹
+      const fit = new THREE.Group();
+      fit.scale.setScalar(size / maxDimension);
+      fit.position.y = elevation;    // 땅에서 띄우는 높이
+
+      const spin = new THREE.Group();
+      spin.add(model);
+      fit.add(spin);
+      entry.content.add(fit);
+
+      entry.fit = fit;
+      entry.spin = spin;
+      entry.model = model;
+      entry.modelHalfW = (bsize.x * (size / maxDimension)) / 2;
+      // ±20° 돌아도 영상이 가리지 않도록 가로·세로를 합친 회전 반경
+      entry.modelRadiusXZ = Math.hypot(bsize.x, bsize.z) * (size / maxDimension) / 2;
+
+      /* glTF 안에 애니메이션이 있으면 계속 반복 재생 */
+      if (gltf.animations && gltf.animations.length > 0) {
+        entry.mixer = new THREE.AnimationMixer(model);
+        gltf.animations.forEach((clip) => entry.mixer.clipAction(clip).play());
+      }
+
+      entry.hasModel = true;
+      entry.fail.model = false;
+      layoutPanels(entry);
+
+      // 건물이 자리를 잡으면 가볍게 스캔 링 인트로
+      spawnTransformFX(entry, { big: false });
+
+      // 변신 버튼을 먼저 눌렀다면, 모델이 뜨자마자 이어서 변신
+      if (pendingTransform) {
+        pendingTransform = false;
+        setTimeout(() => triggerTransform(), 450);
+      }
+
+      // 3층일 때만: 원본 레이저 자리에 애니메이션 Laser.gltf를 넣고 13개 트랙 재생
+      if (floorId === "3f") addAnimatedLaser(entry, model);
+
+      // 스케일·애니메이션 반영 후 실제 최저점 다시 확인 (0.6초·2.5초 뒤 한 번 더)
+      keepAboveGround(entry);
+      setTimeout(() => keepAboveGround(entry), 600);
+      setTimeout(() => keepAboveGround(entry), 2500);
+
+      renderStatus();
+    }
+
     function addEntry(o) {
       const root = new THREE.Group();
       const content = new THREE.Group();
@@ -2064,119 +2675,7 @@
         o.file,
         (gltf) => {
           if (entry.disposed) { disposeObject(gltf.scene); return; }
-
-          const model = gltf.scene;
-
-          // glTF의 'glass' 재질만 반투명으로 바꿔 회색으로 보이던 유리면을 투명하게
-          model.traverse((child) => {
-            if (!child.isMesh) return;
-
-            child.frustumCulled = false;   // 애니메이션으로 바운딩 밖으로 나가도 사라지지 않게
-
-            const materials = Array.isArray(child.material)
-              ? child.material
-              : [child.material];
-
-            materials.forEach((material) => {
-              if (!material) return;
-
-              if (material.envMapIntensity !== undefined) material.envMapIntensity = 1.2;
-
-              const name = (material.name || "").toLowerCase();
-
-              if (name.includes(GLASS_MATERIAL_KEYWORD)) {
-                material.transparent = true;
-                material.opacity = GLASS_OPACITY;
-                material.depthWrite = false;
-
-                // 회색으로 보이던 원인(어두운 기본색 + 회색 발광) 제거
-                material.color.set(0xffffff);
-
-                if (material.emissive) {
-                  material.emissive.set(0x000000);
-                }
-
-                material.metalness = 0.1;
-                material.roughness = 0.05;
-                material.side = THREE.DoubleSide;
-              }
-
-              material.needsUpdate = true;
-            });
-          });
-
-          // 3층 모델에 원래 들어 있던 정적 레이저 절단기(Null.1 그룹)를 찾아 두기
-          model.traverse((child) => {
-            if (entry.laserStatic) return;
-            const rawName = (child.userData && child.userData.name) || "";
-            if (
-              LASER_STATIC_NAMES.includes(child.name) ||
-              LASER_STATIC_NAMES.includes(rawName)
-            ) {
-              entry.laserStatic = child;
-            }
-          });
-
-          const box = new THREE.Box3().setFromObject(model);
-          const size = new THREE.Vector3();
-          const center = new THREE.Vector3();
-          box.getSize(size);
-          box.getCenter(center);
-
-          const maxDimension = Math.max(size.x, size.y, size.z);
-          if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
-            entry.fail.model = true;
-            renderStatus();
-            return;
-          }
-
-          // 원점을 바닥 중앙으로: 모델 최저점이 y=0 에 오게
-          model.position.set(-center.x, -box.min.y, -center.z);
-
-          // 크기 맞춤(fit) + 자동 회전(spin) 그룹
-          const fit = new THREE.Group();
-          fit.scale.setScalar(o.size / maxDimension);
-          fit.position.y = o.elevation;    // 땅에서 띄우는 높이
-
-          const spin = new THREE.Group();
-          spin.add(model);
-          fit.add(spin);
-          content.add(fit);
-
-          entry.fit = fit;
-          entry.spin = spin;
-          entry.model = model;
-          entry.modelHalfW = (size.x * (o.size / maxDimension)) / 2;
-          // ±20° 돌아도 영상이 가리지 않도록 가로·세로를 합친 회전 반경
-          entry.modelRadiusXZ = Math.hypot(size.x, size.z) * (o.size / maxDimension) / 2;
-
-          /* glTF 안에 애니메이션이 있으면 계속 반복 재생 */
-          if (gltf.animations && gltf.animations.length > 0) {
-            entry.mixer = new THREE.AnimationMixer(model);
-            gltf.animations.forEach((clip) => entry.mixer.clipAction(clip).play());
-          }
-
-          entry.hasModel = true;
-          layoutPanels(entry);
-
-          // 건물이 자리를 잡으면 가볍게 스캔 링 인트로
-          spawnTransformFX(entry, { big: false });
-
-          // 변신 버튼을 먼저 눌렀다면, 모델이 뜨자마자 이어서 변신
-          if (pendingTransform) {
-            pendingTransform = false;
-            setTimeout(() => triggerTransform(), 450);
-          }
-
-          // 원본 레이저 자리에 애니메이션 Laser.gltf를 넣고 13개 트랙을 재생
-          addAnimatedLaser(entry, model);
-
-          // 스케일·애니메이션 반영 후 실제 최저점 다시 확인 (0.6초·2.5초 뒤 한 번 더)
-          keepAboveGround(entry);
-          setTimeout(() => keepAboveGround(entry), 600);
-          setTimeout(() => keepAboveGround(entry), 2500);
-
-          renderStatus();
+          mountModel(entry, gltf, { size: o.size, elevation: o.elevation, floor: o.floor || activeFloor });
         },
         undefined,
         (error) => {
@@ -2274,9 +2773,10 @@
       objects = [{
         id: 1,
         lat, lng,
-        file: cfg.modelFile,
-        size: cfg.modelSize,
-        elevation: cfg.elevation
+        file: (floorById(activeFloor) || floorById(FLOOR_DEFAULT)).file,
+        size: (floorById(activeFloor) || floorById(FLOOR_DEFAULT)).size || cfg.modelSize,
+        elevation: cfg.elevation,
+        floor: activeFloor
       }];
 
       if (EXTRA_OBJECT.use) {
@@ -2575,6 +3075,126 @@
     gpsPill.addEventListener("click", () => setGpsOpen(!gpsOpen));
 
 
+    /* ═════════════════════════════════════════════════════════════════
+       🏛️ 층 전환 — 1F / 2F / 3F / 4F 모델을 그 자리에서 갈아 끼웁니다
+       이전 층 모델의 지오메트리·재질·텍스처는 바로 dispose 해서
+       아이폰 사파리에서도 한 층 분량만 메모리에 남습니다.
+       ══════════════════════════════════════════════════════════════════ */
+
+    const floorRail = document.getElementById("floorRail");
+    const floorRailButtons = floorRail ? Array.from(floorRail.querySelectorAll(".frBtn")) : [];
+    const docentFloorRows = Array.from(document.querySelectorAll("#docentTrack .floor[data-floor]"));
+    const nowFloorEl = document.getElementById("nowFloor");
+
+    function floorById(id) {
+      for (let i = 0; i < FLOORS.length; i++) {
+        if (FLOORS[i].id === id) return FLOORS[i];
+      }
+      return null;
+    }
+
+    function updateFloorUI() {
+      floorRailButtons.forEach((b) => {
+        const on = b.dataset.floor === activeFloor;
+        b.classList.toggle("on", on);
+        b.classList.toggle("busy", floorBusy && on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+
+      docentFloorRows.forEach((r) => {
+        r.classList.toggle("here", r.dataset.floor === activeFloor);
+      });
+
+      const f = floorById(activeFloor);
+      if (f && nowFloorEl) {
+        nowFloorEl.textContent = "지금은 " + f.label + " " + f.name + " — " + f.kr + " 공간을 보고 있어요.";
+      }
+    }
+
+    function setFloor(id, options) {
+      const opts = options || {};
+      const f = floorById(id);
+      if (!f || floorBusy) return;
+      if (f.id === activeFloor) { updateFloorUI(); return; }
+
+      const prev = activeFloor;
+      const prevFloor = floorById(prev);
+      activeFloor = f.id;
+
+      const o = objects && objects.length ? objects[0] : null;
+      if (o) {
+        o.file = f.file;
+        o.size = f.size;
+        o.floor = f.id;
+      }
+
+      const entry = o ? active.get(o.id) : null;
+      updateFloorUI();
+
+      // 아직 건물이 화면에 없으면 기억만 바꿔 두고, 뜰 때 그 층으로 뜹니다
+      if (!entry) {
+        if (!opts.silent) showToast(f.label + " " + f.name + " — 건물을 띄우면 이 층으로 보여요");
+        return;
+      }
+
+      floorBusy = true;
+      updateFloorUI();
+      if (!opts.silent) showToast(f.label + " 모델 불러오는 중…");
+
+      gltfLoader.load(
+        f.file,
+        (gltf) => {
+          floorBusy = false;
+
+          if (entry.disposed) {
+            disposeObject(gltf.scene);
+            updateFloorUI();
+            return;
+          }
+
+          mountModel(entry, gltf, {
+            size: f.size,
+            elevation: entry.o.elevation,
+            floor: f.id
+          });
+          updateFloorUI();
+
+          if (!opts.silent) {
+            showToast(f.label + " · " + f.name + " (" + f.kr + ") 모델로 바꿨어요");
+            sfx.unlock();
+            sfx.scan();
+          }
+        },
+        undefined,
+        (err) => {
+          floorBusy = false;
+
+          // 실패하면 보던 층 그대로 되돌립니다
+          activeFloor = prev;
+          if (o && prevFloor) {
+            o.file = prevFloor.file;
+            o.size = prevFloor.size;
+            o.floor = prevFloor.id;
+          }
+          updateFloorUI();
+
+          console.warn("[AR] 층 모델 로드 실패:", f.file, err);
+          showToast(f.label + " 모델을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.", true);
+        }
+      );
+    }
+
+    floorRailButtons.forEach((b) => {
+      b.addEventListener("click", () => setFloor(b.dataset.floor));
+    });
+
+    docentFloorRows.forEach((r) => {
+      r.addEventListener("click", () => setFloor(r.dataset.floor));
+    });
+
+    updateFloorUI();
+
+
     /* ============ 글래스모피즘 전시 도슨트 카드 ============ */
     const docent = document.getElementById("docent");
     const docentViewport = document.getElementById("docentViewport");
@@ -2773,17 +3393,24 @@
     window.addEventListener("resize", renderCard);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderCard);
 
-    /* ── ?fx=1 미리보기: 카메라·GPS 없이 변신 이펙트만 크게 보기 ────
-       (현장에 나가지 않아도 이펙트를 확인할 때만 쓰는 숨은 모드) */
+    /* ── ?fx=1 미리보기: 카메라·GPS 없이 모델과 재질만 크게 보기 ────
+       ?fx=1&floor=2f&calm=1 처럼 층과 정지 상태를 골라 확인할 수 있습니다.
+       (현장에 나가지 않아도 이펙트·재질을 확인할 때만 쓰는 숨은 모드) */
     function startFxPreview() {
+      const params = new URLSearchParams(location.search);
+      const previewFloor = floorById(params.get("floor")) || floorById(FLOOR_DEFAULT) || FLOORS[0];
+      const calm = params.get("calm") === "1";
+
       // 미리보기에서는 변신 버튼을 숨김 (카메라·GPS가 없어서 누를 수 없음)
       const tb = document.getElementById("transformBtn");
       if (tb) tb.style.display = "none";
-      // 이펙트만 보이도록 도슨트 카드·GPS 패널은 접어 둡니다
+      // 이펙트만 보이도록 도슨트 카드·GPS 패널·층 레일은 접어 둡니다
       const doc = document.getElementById("docent");
       if (doc) doc.style.display = "none";
       const gp = document.getElementById("gpsPanel");
       if (gp) gp.style.display = "none";
+      const rail = document.getElementById("floorRail");
+      if (rail) rail.style.display = "none";
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -2797,12 +3424,25 @@
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 200);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-      const hemi = new THREE.HemisphereLight(0xffffff, 0x8a94a3, 1.2);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x8a94a3, 1.35);
       scene.add(hemi);
-      const key = new THREE.DirectionalLight(0xffffff, 2.2);
+      const key = new THREE.DirectionalLight(0xfff4e2, 2.6);
       key.position.set(4, 8, 6);
       scene.add(key);
+      const rim = new THREE.DirectionalLight(0xbcd4ff, 0.9);
+      rim.position.set(-6, 3, -5);
+      scene.add(rim);
+
+      // 금속 재질이 새까맣게 나오지 않게 환경맵을 굽습니다 (본 화면과 같은 조건)
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 0.55;
+        pmrem.dispose();
+      } catch (e) {
+        console.warn("[AR] 미리보기 환경맵 생략:", e);
+      }
 
       const container = new THREE.Group();
       scene.add(container);
@@ -2822,8 +3462,12 @@
         if (entry.model) spawnTransformFX(entry, { big: true });
       }
 
-      gltfLoader.load(MODEL_FILE, (gltf) => {
+      gltfLoader.load(previewFloor.file, (gltf) => {
         const model = gltf.scene;
+
+        // 본 화면과 같은 층별 재질을 입힙니다
+        applyFloorMaterials(model, previewFloor.id);
+
         const box = new THREE.Box3().setFromObject(model);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -2844,11 +3488,19 @@
         camera.position.set(0, 4.2, 13.2);
         camera.lookAt(0, 1.9, 0);
 
+        // 지금 보고 있는 층 이름 (스크린샷 확인용)
+        const cap = document.createElement("div");
+        cap.textContent = previewFloor.label + " · " + previewFloor.name + " · " + previewFloor.kr;
+        cap.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:5;color:#fff;" +
+          "font:600 12px/1.4 inherit;letter-spacing:.06em;padding:8px 14px;border-radius:999px;" +
+          "background:rgba(255,255,255,.14);backdrop-filter:blur(10px)";
+        document.body.appendChild(cap);
+
         loaded = true;
         window.__fxPlay = play;   // 이펙트를 다시 보고 싶을 때 쓰는 숨은 손잡이
         window.__fxEntry = entry;
         window.__fxSlow = 1;      // 1보다 크면 천천히 (확인용)
-        setTimeout(play, 500);
+        if (!calm) setTimeout(play, 500);
       });
 
       const previewClock = new THREE.Clock();
@@ -2856,9 +3508,9 @@
         requestAnimationFrame(tick);
         const dt = Math.min(0.05, previewClock.getDelta());
         if (entry.fx) updateTransformFX(entry, dt / (window.__fxSlow || 1));
-        if (entry.fit) entry.fit.rotation.y += dt * 0.25;
+        if (entry.fit && !calm) entry.fit.rotation.y += dt * 0.25;
         wait += dt;
-        if (loaded && wait > 5.5) { wait = 0; play(); }
+        if (!calm && loaded && wait > 5.5) { wait = 0; play(); }
         renderer.render(scene, camera);
       })();
 
