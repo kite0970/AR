@@ -3516,10 +3516,9 @@
       }
     });
 
-    // 카드 1의 버튼: "✨ 변신 시작하기" → 2공학관 변신 이펙트
-    document.getElementById("ctaDocent").addEventListener("click", () => {
-      triggerTransform();
-    });
+    // 예전 카드의 버튼(지금은 없음) — 있으면 변신 이펙트에 연결
+    const ctaDocentBtn = document.getElementById("ctaDocent");
+    if (ctaDocentBtn) ctaDocentBtn.addEventListener("click", () => triggerTransform());
 
     /* ============ ✨ 2공학관 변신 버튼 ============ */
     const transformButton = document.getElementById("transformBtn");
