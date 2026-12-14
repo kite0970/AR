@@ -2197,9 +2197,9 @@
       }
 
       // 가는 결
-      for (let i = 0; i < 240; i++) {
+      for (let i = 0; i < 170; i++) {
         const x = Math.random() * W;
-        const a = 0.03 + Math.random() * 0.09;
+        const a = 0.02 + Math.random() * 0.06;
         g.strokeStyle = Math.random() > 0.45
           ? "rgba(0,0,0," + a.toFixed(3) + ")"
           : "rgba(255,255,255," + (a * 1.2).toFixed(3) + ")";
@@ -2303,8 +2303,8 @@
 
     /* 한 층에 쓰는 재질 세트 (층을 바꿀 때마다 새로 만들고 이전 것은 함께 버립니다) */
     function buildWarmMaterials() {
-      const birch  = woodTexture("#e9dbc4", "#b98f63", 4);   // 밝은 자작나무
-      const birch2 = woodTexture("#e4d3ba", "#ad8156", 3);
+      const birch  = woodTexture("#e2cdab", "#a97e52", 4);   // 밝은 자작나무
+      const birch2 = woodTexture("#dcc6a3", "#a2764c", 3);
       const walnut = woodTexture("#6b4a34", "#33231a", 3);   // 진한 월넛
       const concL  = concreteTexture("#c9c5bd", 1.0);
       const concM  = concreteTexture("#8f8c86", 1.2);
@@ -2402,10 +2402,10 @@
       "1f": [
         [/천장/, "ceiling"],
         [/스툴/, "orange"],                        // 주황 원형 스툴 3개
-        [/사각화분.*\/cube1$/, "soil"],            // 화분 속 흙
+        [/사각화분.*\/plane/, "soil"],              // 화분 위 흔(상단 면)
         [/사각화분/, "stone"],                     // 콘크리트 화분통
         [/대형계단|계단/, "woodWarm"],             // 계단식 좌석 + 계단
-        [/오픈선반/, "walnut"],                    // 진한 월넛 벽 선반
+        [/오픈선반.*\|mat17$/, "walnut"],           // 진한 월넛 벽 선반 (선반 상판만)
         [/간판/, "white"],
         [/문/, "white"],
         [/책상다리|원의자|고정|화면|하부|다리/, "steel"],   // 스틸 테이블
@@ -2421,7 +2421,7 @@
 
       /* 2F IDEA STUDIO */
       "2f": [
-        [/천장/, "ceiling"],
+        [/천장/, "ceilingDark"],                    // 회색 콘크리트 노출 천장
         [/스케치보드/, "white"],
         [/난간|창문|테라스|유리/, "glass"],          // 난간·창 유리
         [/의자/, "orange"],                         // 주황 바 스툴
@@ -2453,11 +2453,12 @@
         [/천장/, "ceilingDark"],                    // 어두운 콘크리트 천장
         [/간판/, "darkMetal"],                      // IDEA EXCHANGE 레터링
         [/테라스/, "glass"],
+        [/^4층벽\/cube1\|벽$/, "concreteMid"],        // 바깥 구조 슬라브(회색 콘크리트)
         [/액정/, "screen"],                         // 검은 화면 패널
         [/발광/, "glow"],
         [/국부등|조명/, "brass"],                    // 금색 팬던트 조명
         [/전시작품/, "steel"],                      // 부스 금속 프레임
-        [/^cube\|mat17$/, "walnut"],                // 가운데 큰 월넛 진열장
+        [/#big\|.*\|mat17$/, "walnut"],             // 가운데 큰 월넛 진열장 (가장 큰 Mat.17 메시)
         [/벽/, "wood"],                             // 벽 + 바닥
         [/^공간1/, "plaster"],                      // 모델에 남아 있던 옛 실내(작아서 안 보임)
         [/\|mat18$/, "steelDark"],                  // 부스 몸체(메탈 그레이)
@@ -2481,7 +2482,18 @@
 
         const first = Array.isArray(child.material) ? child.material[0] : child.material;
         const fromName = first && first.name ? first.name : "";
-        const key = nodePath(child) + "|" + normName(fromName);
+
+        // 15모델단위(≈1m)보다 큰 메시는 #big 표시 — 재질이 아니라 크기로 골라야 하는 것용
+        let big = false;
+        if (child.geometry) {
+          if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+          const bb = child.geometry.boundingBox;
+          if (bb) {
+            big = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z) > 15;
+          }
+        }
+
+        const key = (big ? "#big|" : "") + nodePath(child) + "|" + normName(fromName);
 
         let picked = "plaster";
         for (let i = 0; i < rules.length; i++) {
@@ -3477,7 +3489,7 @@
         const model = gltf.scene;
 
         // 본 화면과 같은 층별 재질을 입힙니다
-        applyFloorMaterials(model, previewFloor.id);
+        window.__arMaterialLog = applyFloorMaterials(model, previewFloor.id);
 
         const box = new THREE.Box3().setFromObject(model);
         const size = new THREE.Vector3();
