@@ -901,6 +901,151 @@
       #docentNav { padding: 6px 16px 9px; }
     }
 
+    /* ═════════════════════════════════════════════════════════════════
+       하단 라이트 화이트 시트 (v2 스타일)
+       화면 아래만 한 장 — 위쪽은 카메라 화면이 그대로 보입니다.
+       높이는 44vh를 넘지 않게 잠급니다 (스크린 뒤 절반은 항상 비어 있음).
+       ══════════════════════════════════════════════════════════════════ */
+    #docent {
+      background: #ffffff;
+      border: 0;
+      border-radius: 20px;
+      box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 -8px 34px rgba(0, 0, 0, 0.24);
+      color: #14161a;
+      /* 화면 아래 1/3 안에만 — 위 2/3는 카메라 화면 */
+      max-height: 33vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #docent.collapsed { transform: translateY(calc(100% - 36px)); }
+
+    #docentHandle {
+      flex: none;
+      height: 36px;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(16, 18, 22, 0.07);
+    }
+
+    #docentHandle .grab { width: 26px; background: rgba(20, 22, 26, 0.16); }
+
+    #docentHandle .hl {
+      color: #14161a;
+      text-shadow: none;
+      font-size: 10.5px;
+      letter-spacing: 0.01em;
+    }
+
+    #handleHint { color: #9aa0a8; text-shadow: none; }
+    #docentHandle .chev { color: #9aa0a8; }
+
+    #docentViewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .card { padding: 11px 16px 10px; }
+
+    .card .eyebrow {
+      color: #8b9098;
+      text-shadow: none;
+      font-size: 9px;
+      letter-spacing: 0.13em;
+      font-weight: 700;
+    }
+
+    .card h2 {
+      margin: 5px 0 0;
+      font-size: 14px;
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      color: #101216;
+      text-shadow: none;
+    }
+
+    .card p {
+      margin: 6px 0 0;
+      font-size: 11.4px;
+      line-height: 1.58;
+      letter-spacing: -0.003em;
+      color: #5a6068;
+      text-shadow: none;
+    }
+
+    /* 실제 모델 단면 비율로 줄인 층 아이콘 4개 (누르면 그 층 모델로) */
+    .planRow {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 7px 0 0;
+    }
+
+    .planBtn {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 3px 0 2px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      font-family: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 160ms ease;
+    }
+
+    .planBtn:active { background: rgba(16, 18, 22, 0.05); }
+
+    .planBtn svg { width: 100%; height: 17px; display: block; }
+
+    .planBtn .slab {
+      fill: #eef0f3;
+      stroke: #c7ccd4;
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+      transition: fill 160ms ease, stroke 160ms ease;
+    }
+
+    .planBtn b {
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #b3b8c0;
+      transition: color 160ms ease;
+    }
+
+    .planBtn.on { background: rgba(16, 18, 22, 0.04); }
+    .planBtn.on .slab { fill: #14161a; stroke: #14161a; }
+    .planBtn.on b { color: #14161a; }
+
+    #docentNav {
+      flex: none;
+      padding: 4px 14px 6px;
+      border-top: 1px solid rgba(16, 18, 22, 0.07);
+    }
+
+    #docentNav .navbtn {
+      width: 24px;
+      height: 24px;
+      border-color: rgba(16, 18, 22, 0.12);
+      background: rgba(16, 18, 22, 0.03);
+      color: #3c4149;
+    }
+
+    #docentNav .navbtn:disabled { opacity: 0.26; }
+
+    #dots .dot { background: rgba(16, 18, 22, 0.16); }
+    #dots .dot.active { width: 14px; background: #14161a; }
+
   </style>
 </head>
 
@@ -958,10 +1103,10 @@
     <button class="frBtn" type="button" data-floor="1f" aria-label="1층 모델 보기" aria-pressed="false">1F</button>
   </nav>
 
-  <section id="docent" class="glass" aria-label="전시 도슨트 카드">
-    <div id="docentHandle" role="button" tabindex="0" aria-label="도슨트 카드 접기·펼치기">
+  <section id="docent" aria-label="2공학관 도슨트 카드">
+    <div id="docentHandle" role="button" tabindex="0" aria-label="카드 접기·펼치기">
       <span class="grab"></span>
-      <span class="hl">공원 AR 도슨트</span>
+      <span class="hl">2공학관 · OPEN IDEA</span>
       <span id="handleHint">좌우로 넘겨보세요</span>
       <span class="chev">▾</span>
     </div>
@@ -969,51 +1114,89 @@
     <div id="docentViewport">
       <div id="docentTrack">
 
-        <article class="card">
-          <p class="eyebrow">🏛️ Scan complete · 2공학관</p>
-          <h2>닫혀 있던 공학관이 열린 스튜디오로</h2>
-          <p>벽을 걷어내고 중앙을 비웠어요. 변신 버튼을 누르면 낡은 건물이 빛을 감으며 새 공간으로 바뀝니다.</p>
-          <div class="tags">
-            <span class="tag">중앙 보이드</span>
-            <span class="tag">1F~4F 수직 연결</span>
-            <span class="tag">OPEN IDEA</span>
+        <!-- 첫 장: 층 선택 + 한 줄 요약 (열면 바로 보이는 카드) -->
+        <article class="card" data-card="picker">
+          <p class="eyebrow">2공학관 · 1F ~ 4F</p>
+          <h2>층을 눌러 공간을 둘러보세요</h2>
+
+          <!-- 실제 모델 단면 비율로 줄인 층 아이콘 (누르면 그 층 모델로 바뀝니다) -->
+          <div class="planRow" role="group" aria-label="층 선택">
+            <button class="planBtn" type="button" data-floor="4f" aria-label="4층 모델 보기">
+              <svg viewBox="0 0 50 26" aria-hidden="true"><polygon class="slab" points="21.4,2.0 44.8,15.5 26.0,24.0 2.6,10.5"/></svg>
+              <b>4F</b>
+            </button>
+            <button class="planBtn" type="button" data-floor="3f" aria-label="3층 모델 보기">
+              <svg viewBox="0 0 50 26" aria-hidden="true"><polygon class="slab" points="21.5,2.3 44.9,15.8 26.0,24.1 2.5,10.6"/></svg>
+              <b>3F</b>
+            </button>
+            <button class="planBtn" type="button" data-floor="2f" aria-label="2층 모델 보기">
+              <svg viewBox="0 0 50 26" aria-hidden="true"><polygon class="slab" points="21.6,2.5 45.0,16.0 25.9,24.1 2.5,10.6"/></svg>
+              <b>2F</b>
+            </button>
+            <button class="planBtn" type="button" data-floor="1f" aria-label="1층 모델 보기">
+              <svg viewBox="0 0 50 26" aria-hidden="true"><polygon class="slab" points="21.5,2.6 44.9,16.4 25.9,23.9 2.5,10.1"/></svg>
+              <b>1F</b>
+            </button>
           </div>
-          <button id="ctaDocent" class="cta" type="button">✨ 변신 시작하기 <span aria-hidden="true">›</span></button>
+
+          <p>1F 소통 → 2F 설계 → 3F 제작 → 4F 전시. 아이디어가 층을 따라 흘러갑니다.</p>
         </article>
 
-        <article class="card">
-          <p class="eyebrow">✨ 3F · IDEA WORKS</p>
-          <h2>도면이 실물이 되는 층</h2>
-          <p>3D 프린터와 레이저 커터가 도는 창작 스튜디오예요. 완성된 작업은 바로 옆 OPEN REVIEW에서 나눠요.</p>
-          <div class="tags">
-            <span class="tag">3D 프린터</span>
-            <span class="tag">레이저 커터</span>
-            <span class="tag">OPEN REVIEW</span>
-          </div>
+        <!-- 00 · 인트로 -->
+        <article class="card" data-card="intro">
+          <p class="eyebrow">00 · INTRO</p>
+          <h2>00. 2공학관을 리디자인한 이유</h2>
+          <p>기존 2공학관은 막힌 공간이라 서로 뭘 하는지 모르고 아이디어가 소통하기 어려웠어요. 중앙을 뚫어 아이디어가 연결되는 건물로 새로 디자인했습니다.</p>
         </article>
 
-        <article class="card">
-          <p class="eyebrow">🔍 층별 하이라이트</p>
-          <h2>작업이 층을 따라 흐르는 구조</h2>
-          <p>1F 대화 → 2F 설계 → 3F 제작 → 4F 전시. <span id="nowFloor">지금은 제작과 촬영이 있는 3F예요.</span> <span class="hintRow">층을 누르면 그 층 모델로 바뀝니다.</span></p>
-          <div class="floors">
-            <button class="floor" type="button" data-floor="4f"><b>4F</b><span class="nm">IDEA SHARE</span><span class="kr">전시</span></button>
-            <button class="floor" type="button" disabled><b>3.5F</b><span class="nm">OPEN REVIEW</span><span class="kr">공개 발표</span></button>
-            <button class="floor here" type="button" data-floor="3f"><b>3F</b><span class="nm">IDEA WORKS</span><span class="kr">제작·촬영</span></button>
-            <button class="floor" type="button" data-floor="2f"><b>2F</b><span class="nm">IDEA STUDIO</span><span class="kr">설계</span></button>
-            <button class="floor" type="button" data-floor="1f"><b>1F</b><span class="nm">IDEA COMMONS</span><span class="kr">소통</span></button>
-          </div>
+        <!-- 1F -->
+        <article class="card" data-card="1f" data-floor="1f">
+          <p class="eyebrow">1F · IDEA COMMONS</p>
+          <h2>1층. 아이디어가 탄생되는 소통의 IDEA COMMONS</h2>
+          <p>사람들이 만나고 생각을 나누는 소통의 공간입니다. 중앙계단과 스케치보드로 자유롭게 의견을 나누고 새로운 생각을 발견합니다.</p>
+        </article>
+
+        <!-- 2F -->
+        <article class="card" data-card="2f" data-floor="2f">
+          <p class="eyebrow">2F · IDEA STUDIO</p>
+          <h2>2층. 아이디어를 발전시키는 IDEA STUDIO</h2>
+          <p>아이디어를 구체적인 디자인으로 발전시키는 공간입니다. 디지털 작업과 협업, 난간의 작품 전시로 과정과 결과를 함께 나눕니다.</p>
+        </article>
+
+        <!-- 3F -->
+        <article class="card" data-card="3f" data-floor="3f">
+          <p class="eyebrow">3F · IDEA WORKS</p>
+          <h2>3층. 아이디어가 제작되는 IDEA WORKS</h2>
+          <p>3D 프린터와 후가공, 작품 촬영 스튜디오가 있는 제작의 층. 3.5층은 투명 유리 구조의 공개 발표 공간입니다.</p>
+        </article>
+
+        <!-- 4F -->
+        <article class="card" data-card="4f" data-floor="4f">
+          <p class="eyebrow">4F · IDEA EXCHANGE</p>
+          <h2>4층. 아이디어를 전시하는 IDEA EXCHANGE</h2>
+          <p>완성된 작품과 프로젝트를 전시하고 공유하는 공간입니다. 교체 가능한 디스플레이와 전시 선반으로 다양한 작품을 나눕니다.</p>
         </article>
 
       </div>
     </div>
 
+    <!-- 원본 문장(나중에 다시 길게 쓸 때 복사해 넣으세요)
+      00 : 기존 2공학관은 막힌 공간이라 같은 층인데 서로 뭘 하는지 모르고 아이디어가 소통하기 어렵다고 생각했어요. 그래서 2공학관의 중앙을 뚫고 아이디어를 소통하고 아이디어가 연결될 수 있는 디자인 건물로 새 디자인했습니다.
+      1F : 사람들이 만나고 생각을 나누는 소통의 공간입니다. 중앙계단과 스케치보드를 배치해 학생들이 자유롭게 의견을 나누고 새로운 생각을 발견할 수 있는 공간으로 디자인했습니다.
+      2F : 이곳은 아이디어를 구체적인 디자인으로 발전시키는 공간입니다. 디지털 작업과 협업이 이뤄지며 난간의 작품 전시를 통해 학생들의 작업 과정과 결과물을 다른 사람과 함께 공유합니다.
+      3F : 계단을 걸어 3층에 오시면 구상한 아이디어를 실제로 3D 프린터와 후가공 작업, 작품 촬영을 위한 스튜디오를 구성했습니다. 이 공간의 핵심인 3.5층은 투명 유리 구조의 공개 발표 공간입니다. 발표의 아이디어 확장이 중앙 계단을 통해 다른 층에서도 자연스럽게 배울 수 있는 공간이 되게 계획했습니다.
+      4F : 완성된 작품과 프로젝트를 전시하고 공유하는 공간입니다. 교체 가능한 디스플레이 전시와 전시 선반으로 다양한 형태의 작품 전시와 공유가 가능하도록 했습니다.
+    -->
+
     <div id="docentNav">
       <button id="prevCard" class="navbtn" type="button" aria-label="이전 카드">‹</button>
       <div id="dots">
-        <button class="dot active" type="button" aria-label="1번 카드"></button>
-        <button class="dot" type="button" aria-label="2번 카드"></button>
-        <button class="dot" type="button" aria-label="3번 카드"></button>
+        <button class="dot active" type="button" aria-label="층 선택"></button>
+        <button class="dot" type="button" aria-label="00 소개"></button>
+        <button class="dot" type="button" aria-label="1층"></button>
+        <button class="dot" type="button" aria-label="2층"></button>
+        <button class="dot" type="button" aria-label="3층"></button>
+        <button class="dot" type="button" aria-label="4층"></button>
       </div>
       <button id="nextCard" class="navbtn" type="button" aria-label="다음 카드">›</button>
     </div>
@@ -3099,8 +3282,10 @@
 
     const floorRail = document.getElementById("floorRail");
     const floorRailButtons = floorRail ? Array.from(floorRail.querySelectorAll(".frBtn")) : [];
-    const docentFloorRows = Array.from(document.querySelectorAll("#docentTrack .floor[data-floor]"));
-    const nowFloorEl = document.getElementById("nowFloor");
+    const planButtons = Array.from(document.querySelectorAll(".planBtn[data-floor]"));
+
+    // 층을 빠르게 연달아 눌렀을 때 마지막 선택을 기억해 두었다가 이어서 처리
+    let pendingFloor = null;
 
     function floorById(id) {
       for (let i = 0; i < FLOORS.length; i++) {
@@ -3117,20 +3302,18 @@
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
 
-      docentFloorRows.forEach((r) => {
-        r.classList.toggle("here", r.dataset.floor === activeFloor);
+      planButtons.forEach((b) => {
+        b.classList.toggle("on", b.dataset.floor === activeFloor);
       });
-
-      const f = floorById(activeFloor);
-      if (f && nowFloorEl) {
-        nowFloorEl.textContent = "지금은 " + f.label + " " + f.name + " — " + f.kr + " 공간을 보고 있어요.";
-      }
     }
 
     function setFloor(id, options) {
       const opts = options || {};
       const f = floorById(id);
-      if (!f || floorBusy) return;
+      if (!f) return;
+
+      // 불러오는 중에 다른 층을 눌렀다면 마지막 것만 기억 (끝나면 이어서)
+      if (floorBusy) { pendingFloor = f.id; return; }
       if (f.id === activeFloor) { updateFloorUI(); return; }
 
       const prev = activeFloor;
@@ -3180,6 +3363,7 @@
             floor: f.id
           });
           updateFloorUI();
+          runPendingFloor();
 
           if (!opts.silent) {
             showToast(f.label + " · " + f.name + " (" + f.kr + ") 모델로 바꿨어요");
@@ -3190,6 +3374,7 @@
         undefined,
         (err) => {
           floorBusy = false;
+          pendingFloor = null;
 
           // 실패하면 보던 층 그대로 되돌립니다
           activeFloor = prev;
@@ -3206,18 +3391,32 @@
       );
     }
 
+    function runPendingFloor() {
+      if (!pendingFloor) return;
+      const id = pendingFloor;
+      pendingFloor = null;
+      setFloor(id, { silent: true });
+    }
+
+    // 왼쪽 레일·카드 속 층 아이콘 → 모델 교체 + 해당 카드로 이동
+    function selectFloorFromUI(id) {
+      setFloor(id);
+      const idx = cardIndexOf(id);
+      if (idx >= 0) goToCard(idx);
+    }
+
     floorRailButtons.forEach((b) => {
-      b.addEventListener("click", () => setFloor(b.dataset.floor));
+      b.addEventListener("click", () => selectFloorFromUI(b.dataset.floor));
     });
 
-    docentFloorRows.forEach((r) => {
-      r.addEventListener("click", () => setFloor(r.dataset.floor));
+    planButtons.forEach((b) => {
+      b.addEventListener("click", () => selectFloorFromUI(b.dataset.floor));
     });
 
     updateFloorUI();
 
 
-    /* ============ 글래스모피즘 전시 도슨트 카드 ============ */
+    /* ============ 하단 라이트 화이트 시트 (00 · 1F · 2F · 3F · 4F) ============ */
     const docent = document.getElementById("docent");
     const docentViewport = document.getElementById("docentViewport");
     const docentTrack = document.getElementById("docentTrack");
@@ -3228,25 +3427,37 @@
     const dotButtons = Array.from(document.querySelectorAll("#dots .dot"));
     const docentNav = document.getElementById("docentNav");
 
-    const CARD_COUNT = docentTrack.children.length;
+    const docentCards = Array.from(docentTrack.children);
+    const CARD_COUNT = docentCards.length;
+    // 카드 → 층 (00 인트로 카드는 null: 층을 바꾸지 않습니다)
+    const CARD_FLOORS = docentCards.map((c) => c.dataset.floor || null);
 
     let cardIndex = 0;
     let cardCollapsed = false;
+
+    function cardIndexOf(id) {
+      return CARD_FLOORS.indexOf(id);
+    }
 
     function renderCard() {
 
       docentTrack.style.transform = `translateX(${-cardIndex * 100}%)`;
 
-      // 카드마다 내용 높이에 맞춰 카드 상자를 부드럽게 맞춤 (빈 공간 없이)
+      // 카드는 화면 높이의 33%를 넘지 않게 (아래 1/3 안에만)
+      const cap = Math.round(window.innerHeight * 0.33);
+      const chrome = docentHandle.offsetHeight + docentNav.offsetHeight;
+      const maxCardH = Math.max(110, cap - chrome);
       const activeCard = docentTrack.children[cardIndex];
-      if (activeCard) docentViewport.style.height = activeCard.offsetHeight + "px";
+      const contentH = activeCard ? activeCard.scrollHeight : 0;
+
+      if (activeCard) {
+        docentViewport.style.height = Math.min(contentH, maxCardH) + "px";
+      }
 
       // 변신 버튼이 카드 위에 정확히 놓이게 카드 높이를 CSS 변수로 넘김
-      // (docent.offsetHeight 는 높이 애니메이션 중이라 한 박자 늦게 계산됨)
       const cardH = cardCollapsed
-        ? 46
-        : docentHandle.offsetHeight + (activeCard ? activeCard.offsetHeight : 0) +
-          docentNav.offsetHeight;
+        ? 36
+        : Math.min(cap, chrome + Math.min(contentH, maxCardH));
       document.documentElement.style.setProperty("--docent-h", cardH + "px");
 
       dotButtons.forEach((dot, i) => {
@@ -3257,9 +3468,18 @@
       nextCardButton.disabled = cardIndex === CARD_COUNT - 1;
 
       handleHint.textContent = cardCollapsed
-        ? "도슨트 설명 펼치기"
-        : `${cardIndex + 1} / ${CARD_COUNT} · 좌우로 넘기기`;
+        ? "설명 펼치기"
+        : `${cardIndex} / ${CARD_COUNT - 1} · 좌우로 넘기기`;
 
+      // 카드를 넘기면 그 층 3D 모델로 바뀝니다
+      syncFloorFromCard();
+
+    }
+
+    function syncFloorFromCard() {
+      const id = CARD_FLOORS[cardIndex];
+      if (!id || id === activeFloor || floorBusy) return;
+      setFloor(id, { silent: true });
     }
 
     function goToCard(index) {
@@ -3424,16 +3644,18 @@
       const calm = params.get("calm") === "1";
       const rotDeg = Number(params.get("rot") || 0) || 0;   // 정면에서 더 돌려 볼 때(검사용)
 
-      // 미리보기에서는 변신 버튼을 숨김 (카메라·GPS가 없어서 누를 수 없음)
+      // 미리보기에서는 변신 버튼만 숨김 (카메라·GPS가 없어서 누를 수 없음)
       const tb = document.getElementById("transformBtn");
       if (tb) tb.style.display = "none";
-      // 이펙트만 보이도록 도슨트 카드·GPS 패널·층 레일은 접어 둡니다
-      const doc = document.getElementById("docent");
-      if (doc) doc.style.display = "none";
       const gp = document.getElementById("gpsPanel");
       if (gp) gp.style.display = "none";
-      const rail = document.getElementById("floorRail");
-      if (rail) rail.style.display = "none";
+
+      // 카드 UI는 그대로 보여 줍니다 (실제처럼 00·1F·2F·3F·4F 카드 확인용)
+      activeFloor = previewFloor.id;
+      updateFloorUI();
+      const cardParam = params.get("card");
+      const wanted = cardParam === null ? cardIndexOf(previewFloor.id) : Number(cardParam);
+      goToCard(Number.isFinite(wanted) && wanted >= 0 ? wanted : 0);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

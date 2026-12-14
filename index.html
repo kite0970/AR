@@ -609,6 +609,28 @@
       }
     }
 
+
+    /* ── 하단 카드를 화면 아래 1/3 안으로 (위 2/3는 카메라·모델이 그대로 보이게) ── */
+    #docent {
+      max-height: 33vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #docent.collapsed { transform: translateY(calc(100% - 36px)); }
+    #docentHandle { height: 36px; flex: none; }
+    #docentViewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .card { padding: 11px 16px 10px; }
+    .card h2 { font-size: 14px; line-height: 1.38; margin-top: 5px; }
+    .card p { font-size: 11.4px; line-height: 1.56; margin-top: 6px; }
+    #docentNav { padding: 4px 14px 6px; flex: none; }
+
   </style>
 </head>
 
